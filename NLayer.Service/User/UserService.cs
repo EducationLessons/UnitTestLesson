@@ -1,4 +1,6 @@
-﻿namespace NLayer.Service.User
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace NLayer.Service.User
 {
     public class UserService(ISmsService smsService) : IUserService
     {
