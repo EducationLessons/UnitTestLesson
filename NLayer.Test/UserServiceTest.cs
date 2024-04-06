@@ -68,6 +68,9 @@ namespace NLayer.Test
             result.Data.Should().NotBeNull();
             result.Data.Count.Should().Be(1);
             result.Data.Should().BeOfType<List<ProductWithCategoryDto>>();
+
+            //anti pattern
+            mockProductRepository.Verify(x => x.GetProductsWitCategory(), Times.Once);
         }
     }
 }
