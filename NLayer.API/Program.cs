@@ -1,3 +1,4 @@
+using System.Reflection;
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
 using FluentValidation;
@@ -10,7 +11,6 @@ using NLayer.API.Modules;
 using NLayer.Repository;
 using NLayer.Service.Mapping;
 using NLayer.Service.Validations;
-using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 // Configuration
@@ -33,7 +33,7 @@ builder.Services.AddAutoMapper(typeof(MapProfile));
 builder.Services.AddDbContext<AppDbContext>(x =>
 {
     x.UseSqlServer(builder.Configuration.GetConnectionString("SqlConnection"),
-        option => { option.MigrationsAssembly(Assembly.GetAssembly(typeof(AppDbContext)).GetName().Name); });
+        option => { option.MigrationsAssembly(Assembly.GetAssembly(typeof(AppDbContext))!.GetName().Name); });
 });
 
 
