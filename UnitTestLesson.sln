@@ -15,7 +15,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "NLayer.Web", "NLayer.Web\NL
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "NLayer.Caching", "NLayer.Caching\NLayer.Caching.csproj", "{06FF5476-C4A9-4999-9AF5-9A5E56D686E9}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Example.API", "Example.API\Example.API.csproj", "{1CF3D38E-9FD5-44F5-B0C1-BE3FDA9992EF}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Example.API", "Example.API\Example.API.csproj", "{1CF3D38E-9FD5-44F5-B0C1-BE3FDA9992EF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NLayer.Test", "NLayer.Test\NLayer.Test.csproj", "{A028CF0A-21CD-499B-8893-468E617BEF67}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -51,6 +53,10 @@ Global
 		{1CF3D38E-9FD5-44F5-B0C1-BE3FDA9992EF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1CF3D38E-9FD5-44F5-B0C1-BE3FDA9992EF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1CF3D38E-9FD5-44F5-B0C1-BE3FDA9992EF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A028CF0A-21CD-499B-8893-468E617BEF67}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A028CF0A-21CD-499B-8893-468E617BEF67}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A028CF0A-21CD-499B-8893-468E617BEF67}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A028CF0A-21CD-499B-8893-468E617BEF67}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
