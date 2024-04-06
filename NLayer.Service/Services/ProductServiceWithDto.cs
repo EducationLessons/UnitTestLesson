@@ -33,6 +33,8 @@ public class ProductServiceWithDto : ServiceWithDto<Product, ProductDto>, IProdu
         var products = await _productRepository.GetProductsWitCategory();
 
         var productsDto = _mapper.Map<List<ProductWithCategoryDto>>(products);
+
+
         return CustomResponseDto<List<ProductWithCategoryDto>>.Success(200, productsDto);
     }
 
