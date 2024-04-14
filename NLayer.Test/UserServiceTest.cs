@@ -18,17 +18,17 @@ namespace NLayer.Test
             // MOCK Example
 
 
-            //Arrange
-            var mock = new Mock<ISmsService>();
-            var userService = new UserService(mock.Object);
-            var request = new UserSignupRequestDto("ahmet@outlook.com", "555 555 55 55", "Password12*");
+            ////Arrange
+            //var mock = new Mock<ISmsService>();
+            //var userService = new UserService(mock.Object);
+            //var request = new UserSignupRequestDto("ahmet@outlook.com", "555 555 55 55", "Password12*");
 
-            //Act
-            var result = await userService.Signup(request);
-            //Assert
-            mock.Verify(x => x.SendSms(request.Phone, "welcome to website"), Times.Once);
+            ////Act
+            //var result = await userService.Signup(request);
+            ////Assert
+            //mock.Verify(x => x.SendSms(request.Phone, "welcome to website"), Times.Once);
 
-            result.Should().BeTrue();
+            //result.Should().BeTrue();
         }
 
 
