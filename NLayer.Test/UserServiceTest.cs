@@ -21,7 +21,15 @@ namespace NLayer.Test
             //Arrange
             var mock = new Mock<ISmsService>();
             var userService = new UserService(mock.Object);
-            var request = new UserSignupRequestDto("ahmet@outlook.com", "555 555 55 55", "Password12*");
+            // var request = new UserSignupRequestDto("ahmet@outlook.com", "555 555 55 55", "Password12*");
+
+
+            var request = new UserSignupRequestDto()
+            {
+                Email = "ahmet@outlook.com",
+                Password = "Password12*",
+                Phone = "555 555 55 55"
+            };
 
             //Act
             var result = await userService.Signup(request);
@@ -47,8 +55,8 @@ namespace NLayer.Test
             var mockProductRepository = new Mock<IProductRepository>();
 
 
-            mockProductRepository.Setup(x => x.GetProductsWitCategory()).ReturnsAsync(new List<Product>()
-            {
+            mockProductRepository.Setup(x => x.GetProductsWitCategory()).ReturnsAsync(
+            [
                 new()
                 {
                     Id = 1,
@@ -57,7 +65,7 @@ namespace NLayer.Test
                     Stock = 100,
                     Category = new Category() { Id = 1, Name = "Pens" }
                 }
-            });
+            ]);
 
             //Act
             var productService = new ProductServiceWithNoCaching(null, null, mapper, mockProductRepository.Object);
