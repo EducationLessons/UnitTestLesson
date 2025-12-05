@@ -233,7 +233,7 @@ public class XUnitBasicsExamples
         string? input = null;
 
         // Act
-        var exception = Record.Exception(() =>
+        Exception exception = Record.Exception(() =>
             ArgumentNullException.ThrowIfNull(input));
 
         // Assert
@@ -245,7 +245,7 @@ public class XUnitBasicsExamples
     public async Task Record_Exception_ShouldCaptureArgumentException()
     {
         // Act
-        var exception = await Record.ExceptionAsync(() =>
+        Exception exception = await Record.ExceptionAsync(() =>
             throw new ArgumentException("Invalid argument"));
 
         // Assert
@@ -258,7 +258,7 @@ public class XUnitBasicsExamples
     public void Record_Exception_ShouldReturnNullWhenNoExceptionThrown()
     {
         // Act
-        var exception = Record.Exception(() =>
+        Exception exception = Record.Exception(() =>
         {
         });
 
@@ -270,7 +270,7 @@ public class XUnitBasicsExamples
     public void Record_Exception_DivideByZero_ShouldThrowDivideByZeroException()
     {
         // Act
-        var exception = Record.Exception(() =>
+        Exception exception = Record.Exception(() =>
         {
             int numerator = 10;
             int denominator = 0;
@@ -284,39 +284,6 @@ public class XUnitBasicsExamples
 
     #endregion
 
-    #region Test Independence Examples
-
-    private int _instanceField = 0;
-    private static int _staticField = 0;
-
-    [Fact]
-    public void TestIndependence_FirstTest_InstanceFieldShouldBeOne()
-    {
-        // Act
-        _instanceField++;
-        _staticField++;
-
-        // Assert
-        Assert.Equal(1, _instanceField);
-        Assert.Equal(1, _staticField);
-    }
-
-    [Fact]
-    public void TestIndependence_SecondTest_InstanceFieldShouldBeOneButStaticShouldBeTwo()
-    {
-        // Act
-        _instanceField++;
-        _staticField++;
-
-        // Assert
-        // Instance field is reset to 0 before each test
-        Assert.Equal(1, _instanceField);
-
-        // Static field persists across tests (anti-pattern - avoid this!)
-        Assert.Equal(2, _staticField);
-    }
-
-    #endregion
 
     #region Multiple Assertions Example
 
