@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\M03.DataDriven\M03.DataDriven.csproj" />
+  </ItemGroup>
+
+</Project>

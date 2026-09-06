@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\M07.WebApp\M07.WebApp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Controller / ActionResult / ClaimsPrincipal gibi ASP.NET Core tiplerine
+         erişmek için framework referansı gerekir. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Moq" />
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="FluentValidation" />
+  </ItemGroup>
+
+</Project>

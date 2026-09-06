@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\M05.TestableDesign\M05.TestableDesign.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Moq" />
+    <PackageReference Include="FluentAssertions" />
+    <!-- FakeTimeProvider: zamanı testte elle ileri sarmak için. -->
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <!-- Nesne grafiği üretimi (specimen) -->
+    <PackageReference Include="AutoFixture" />
+    <!-- Gerçekçi sahte veri (isim, e-posta, adres...) -->
+    <PackageReference Include="Bogus" />
+  </ItemGroup>
+
+</Project>

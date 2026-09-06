@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\M10.ContainerApi\M10.ContainerApi.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Tek kullanımlık GERÇEK altyapı -->
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Testcontainers.Redis" />
+    <PackageReference Include="FluentAssertions" />
+  </ItemGroup>
+
+</Project>

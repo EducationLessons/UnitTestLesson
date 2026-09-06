@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- ILogger<T> soyutlaması için. Uygulama kodu somut logger'a değil,
+         soyutlamaya bağımlı olmalıdır. -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+</Project>

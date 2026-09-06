@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\M09.IntegrationApi\M09.IntegrationApi.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- KONU 03: WebApplicationFactory ve TestServer -->
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <!-- KONU 05: sağlayıcı karşılaştırması için -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <!-- KONU 07: programlanabilir HTTP sınırı -->
+    <PackageReference Include="WireMock.Net" />
+    <PackageReference Include="FluentAssertions" />
+  </ItemGroup>
+
+</Project>

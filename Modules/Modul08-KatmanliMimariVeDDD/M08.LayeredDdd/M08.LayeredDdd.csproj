@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!--
+      Bu tek projede Onion mimarisinin katmanlarını KLASÖR + NAMESPACE ile temsil ediyoruz:
+        Domain         → iş kararları (hiçbir şeye bağımlı değil)
+        Application    → kullanım senaryoları (yalnızca Domain'e bağımlı)
+        Infrastructure → teknoloji adaptörleri (Application portlarını uygular)
+
+      Gerçek projede bunlar AYRI PROJELER olur ve derleyici bağımlılık yönünü
+      zorunlu kılar. Burada aynı kuralı MİMARİ TESTLERLE (NetArchTest) uyguluyoruz.
+    -->
+  </PropertyGroup>
+
+</Project>

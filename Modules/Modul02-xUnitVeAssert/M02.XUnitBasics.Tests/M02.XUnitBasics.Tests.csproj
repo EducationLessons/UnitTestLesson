@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\M02.XUnitBasics\M02.XUnitBasics.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Akıcı (fluent) assert sözdizimi örnekleri için. -->
+    <PackageReference Include="FluentAssertions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Snapshot testinin referans dosyaları çıktı klasörüne kopyalanır. -->
+    <None Update="Snapshots\*.verified.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

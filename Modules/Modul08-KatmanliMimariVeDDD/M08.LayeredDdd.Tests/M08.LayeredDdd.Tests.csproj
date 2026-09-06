@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\M08.LayeredDdd\M08.LayeredDdd.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Moq" />
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <!-- Mimari kuralları çalıştırılabilir teste dönüştürmek için. -->
+    <PackageReference Include="NetArchTest.Rules" />
+  </ItemGroup>
+
+</Project>
