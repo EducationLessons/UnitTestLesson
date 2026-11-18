@@ -19,7 +19,10 @@ var redis = builder.AddRedis("redis")
 // API, bağlantı dizelerini mevcut adlarıyla ("Postgres", "Redis") alır;
 // böylece Program.cs'de Aspire'a özel kod gerekmez.
 // API projesinde launchSettings.json yok; HTTP uç noktasını burada AÇIKÇA tanımlıyoruz.
-builder.AddProject<Projects.M10_ContainerApi>("api")
+// Project v2: proje, üretilen Projects.* tipi yerine AppHost'a göre YOLU ile eklenir.
+// AddDotnetProject henüz deneysel (ASPIREDOTNETPROJECT001); uyarı yalnızca bu bildirim için kapatılır.
+#pragma warning disable ASPIREDOTNETPROJECT001
+builder.AddDotnetProject("api", "../M10.ContainerApi/M10.ContainerApi.csproj")
     .WithHttpEndpoint()
     .WithReference(ticketsDb, connectionName: "Postgres")
     .WithReference(redis, connectionName: "Redis")
@@ -27,5 +30,6 @@ builder.AddProject<Projects.M10_ContainerApi>("api")
     .WithHttpHealthCheck("/health")
     .WaitFor(ticketsDb)
     .WaitFor(redis);
+#pragma warning restore ASPIREDOTNETPROJECT001
 
 builder.Build().Run();

@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using NLayer.Service.Mapping;
 using Microsoft.AspNetCore.Http;
 using NLayer.Core;
 using NLayer.Core.DTOs;

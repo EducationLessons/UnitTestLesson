@@ -104,6 +104,13 @@ test saati timer'dan **önce** ilerletebilir → tik hiç gelmez → test **ara 
 olarak bu yüzden 12 çalıştırmanın 4'ünde düştü; düzeltmeden sonra 25/25 geçti — Modül 06'daki
 "flaky test" konusunun canlı örneği.)
 
+⚠️ **.NET 11 tuzağı (entegrasyon testi neyi yakalar?):** .NET 11'de `double` → `decimal`
+dönüşümü tam ikili değeri verir: `(decimal)189.9d` artık `189.9` değil,
+`189.90000000000000568434188608`. `AppDbContext` fiyatı önceden SQLite'ta `HasConversion<double>()`
+ile saklıyordu; .NET 11'e geçişte unit testlerin hepsi geçti, ama
+`PostBook_ThenGetById_RoundTripsThroughTheRealPipeline` düştü. Çözüm: para değeri kuruş olarak
+`long` saklanır. Gerçek veritabanından geçen gidiş-dönüş testinin değerini gösteren bir örnek.
+
 ## Uçtan uca testler — Playwright (Konu 10)
 
 `BooksApiFactory` uygulamayı **bellekte** (TestServer) çalıştırır; tarayıcı oraya bağlanamaz.
@@ -125,7 +132,7 @@ gerçek bir portta** ayağa kaldırır; Playwright'ın Chromium'u o adrese gider
 `Microsoft.Playwright.Program.Main(["install", "chromium"])` çağırır. PowerShell (`playwright.ps1`)
 **gerekmez**; Chromium bir kez indirilir, sonraki çalıştırmalar önbellekten gelir
 (macOS: `~/Library/Caches/ms-playwright`, Linux: `~/.cache/ms-playwright`).
-Linux CI'da sistem kütüphaneleri eksikse: `pwsh bin/Debug/net10.0/playwright.ps1 install --with-deps chromium`.
+Linux CI'da sistem kütüphaneleri eksikse: `pwsh bin/Debug/net11.0/playwright.ps1 install --with-deps chromium`.
 
 ## WireMock.Net
 

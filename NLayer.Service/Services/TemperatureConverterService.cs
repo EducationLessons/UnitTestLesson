@@ -1,4 +1,4 @@
-using AutoMapper;
+using NLayer.Service.Mapping;
 using Microsoft.Extensions.Logging;
 using NLayer.Core.DTOs;
 using NLayer.Core.Services;
@@ -15,8 +15,8 @@ public class TemperatureConverterService : ITemperatureConverterService
     // Logger dependency - used for logging temperature conversion operations
     private readonly ILogger<TemperatureConverterService> _logger;
 
-    // AutoMapper ba??ml?l??? - DTO dönü?ümleri için kullan?l?r
-    // AutoMapper dependency - used for DTO conversions
+    // IMapper ba??ml?l??? - DTO dönü?ümleri için kullan?l?r
+    // IMapper dependency - used for DTO conversions
     private readonly IMapper _mapper;
 
     /// <summary>

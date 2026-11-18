@@ -58,20 +58,20 @@ dotnet test Modules/Modul05-TestEdilebilirTasarimVeMoq/M05.TestableDesign.Tests
 
 | Seçim | Sürüm | Gerekçe |
 |-------|-------|---------|
-| .NET | `net10.0` | Sunumdaki tüm modern API'ler (TimeProvider, TypedResults, `ExecuteDeleteAsync`) mevcut |
+| .NET | `net11.0` | Sunumdaki tüm modern API'ler (TimeProvider, TypedResults, `ExecuteDeleteAsync`) mevcut |
 | xUnit | `2.9.3` (+ v3 `4.0.3` demo) | Bkz. aşağıdaki **xUnit v2 / v3** notu |
-| MSTest / NUnit | `4.5.3` / `4.6.1` | Sadece Modül 01 karşılaştırması |
-| Moq | `4.20.72` | Sunumun mock kütüphanesi |
-| NSubstitute | `5.3.0` | Moq'a alternatif (Modül 05) |
+| MSTest / NUnit | `4.5.3` / `5.0.0` | Sadece Modül 01 karşılaştırması |
+| Moq | `4.21.0` | Sunumun mock kütüphanesi |
+| NSubstitute | `6.2.0` | Moq'a alternatif (Modül 05) |
 | Verify.Xunit | `31.12.5` | Snapshot testi (Modül 02) |
 | FsCheck.Xunit / CsCheck | `3.6.0` / `5.0.1` | Property-based test (Modül 03) |
 | FluentAssertions | `7.2.2` | **7.x Apache-2.0 ve ücretsizdir**; 8.x ticari lisansa geçti |
-| Testcontainers | `4.15.0` | PostgreSQL, Redis, RabbitMQ ve Kafka modülleri |
-| WireMock.Net | `2.15.0` | Programlanabilir HTTP sınırı |
+| Testcontainers | `4.17.0` | PostgreSQL, Redis, RabbitMQ ve Kafka modülleri |
+| WireMock.Net | `2.31.0` | Programlanabilir HTTP sınırı |
 | NetArchTest.Rules | `1.3.2` | Mimari kuralları çalıştırılabilir test yapmak |
 | Respawn | `7.0.0` | Testler arası veritabanı sıfırlama (Modül 10), Apache-2.0 |
 | Microsoft.Playwright.Xunit | `1.65.0` | Tarayıcı ile uçtan uca test (Modül 09), MIT |
-| Aspire (Hosting, Testing) | `13.6.5` | Dağıtık uygulamanın sistem testi (Modül 10), MIT |
+| Aspire (Hosting, Testing) | `17.0.0` | Dağıtık uygulamanın sistem testi (Modül 10), MIT. AppHost "Project v2" modelinde; Aspire CLI gerekir |
 | MediatR | **yok** | 13.x ve sonrası ticari lisanslı; Modül 08'deki CQRS örneği elle yazılmış bir dispatcher kullanır |
 
 Sürümler **merkezi olarak** [`Modules/Directory.Packages.props`](Directory.Packages.props) içinde tutulur

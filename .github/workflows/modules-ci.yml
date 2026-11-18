@@ -33,7 +33,7 @@ jobs:
       - name: .NET SDK kur
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
       # BAĞIMLILIKLARI önbellekle — container durumunu DEĞİL.
       - name: NuGet önbelleği
@@ -42,6 +42,11 @@ jobs:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('Modules/Directory.Packages.props') }}
           restore-keys: nuget-${{ runner.os }}-
+
+      # Aspire 17 "Project v2": M10.AppHost derlenirken DCP ve dashboard
+      # Aspire CLI paketinden (bundle) alınır; CLI yoksa derleme ASPIRE009 ile durur.
+      - name: Aspire CLI kur
+        run: dotnet tool install -g Aspire.Cli --version 17.0.0
 
       - name: Restore
         run: dotnet restore UnitTestLesson.sln
@@ -89,7 +94,7 @@ jobs:
       - name: .NET SDK kur
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
       - name: NuGet önbelleği
         uses: actions/cache@v4
@@ -104,7 +109,7 @@ jobs:
       # Fixture ilk çalıştırmada Chromium'u kendisi indirir; CI'da ayrıca
       # --with-deps ile işletim sistemi kütüphaneleri de kurulmalıdır.
       - name: Chromium ve sistem bağımlılıklarını kur
-        run: pwsh Modules/Modul09-IntegrationTesting/M09.IntegrationApi.E2E.Tests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+        run: pwsh Modules/Modul09-IntegrationTesting/M09.IntegrationApi.E2E.Tests/bin/Release/net11.0/playwright.ps1 install --with-deps chromium
 
       - name: Playwright testleri
         run: |
@@ -132,7 +137,7 @@ jobs:
       - name: .NET SDK kur
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
       - name: NuGet önbelleği
         uses: actions/cache@v4
@@ -150,6 +155,11 @@ jobs:
           docker pull redis:7-alpine
           docker pull rabbitmq:4.1-alpine
           docker pull confluentinc/cp-kafka:7.9.0
+
+      # Aspire 17 "Project v2": M10.AppHost derlenirken DCP ve dashboard
+      # Aspire CLI paketinden (bundle) alınır; CLI yoksa derleme ASPIRE009 ile durur.
+      - name: Aspire CLI kur
+        run: dotnet tool install -g Aspire.Cli --version 17.0.0
 
       - name: Restore & Build
         run: |

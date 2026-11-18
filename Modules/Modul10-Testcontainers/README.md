@@ -105,6 +105,13 @@ public Task ResetDatabaseAsync() => _respawner.ResetAsync(_respawnConnection);
 kadar **3 dakikalık sınırla** bekler ve gerçek HTTP üzerinden "talep oluştur → oku" senaryosunu
 çalıştırır. `[Trait("Kapsam", "Sistem")]` ile etiketlidir.
 
+**Aspire 17 "Project v2":** `M10.AppHost` düz `Microsoft.NET.Sdk` + `Aspire.Hosting.AppHost` paketini
+kullanır (eski `Aspire.AppHost.Sdk` artık eskimiş). API, `ProjectReference` + `AddProject<Projects.T>`
+yerine `AddDotnetProject("api", "../M10.ContainerApi/M10.ContainerApi.csproj")` ile **yolu verilerek**
+eklenir; bu API henüz deneysel olduğu için `ASPIREDOTNETPROJECT001` yalnızca o bildirim için kapatılır.
+DCP ve dashboard **Aspire CLI** paketinden gelir: derlemeden önce CLI kurulu olmalıdır
+(`dotnet tool install -g Aspire.Cli` veya https://get.aspire.dev).
+
 | | Testcontainers (`M10.ContainerApi.Tests`) | Aspire (`M10.AppHost.Tests`) |
 |---|---|---|
 | Ne başlar | Testin istediği container'lar | AppHost'un tüm grafiği (container + proje) |

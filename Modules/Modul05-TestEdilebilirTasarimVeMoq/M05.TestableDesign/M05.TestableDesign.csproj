@@ -1,9 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <ItemGroup>
-    <!-- ILogger<T> soyutlaması için. Uygulama kodu somut logger'a değil,
-         soyutlamaya bağımlı olmalıdır. -->
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
-  </ItemGroup>
+  <!-- ILogger<T> soyutlaması .NET 11'den itibaren framework'ün parçasıdır; ayrı paket gerekmez (NU1510).
+       Uygulama kodu somut logger'a değil, soyutlamaya bağımlı olmalıdır. -->
 
 </Project>

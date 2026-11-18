@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using NLayer.Service.Mapping;
 using Microsoft.AspNetCore.Mvc;
 using NLayer.API.Filters;
 using NLayer.Core;

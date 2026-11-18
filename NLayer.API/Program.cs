@@ -29,7 +29,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddMemoryCache();
 
 builder.Services.AddScoped(typeof(NotFoundFilter<>));
-builder.Services.AddAutoMapper(typeof(MapProfile));
+builder.Services.AddSingleton<IMapper, Mapper>();
 builder.Services.AddDbContext<AppDbContext>(x =>
 {
     x.UseSqlServer(builder.Configuration.GetConnectionString("SqlConnection"),

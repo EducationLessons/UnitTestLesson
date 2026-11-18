@@ -1,5 +1,5 @@
 ﻿using System.Linq.Expressions;
-using AutoMapper;
+using NLayer.Service.Mapping;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using NLayer.Core;
