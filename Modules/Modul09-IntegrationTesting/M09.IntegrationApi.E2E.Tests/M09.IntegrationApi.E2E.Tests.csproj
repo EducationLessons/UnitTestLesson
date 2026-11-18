@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    KONU 10 — Uçtan uca (E2E) testler AYRI projede:
+    tarayıcı indirir, gerçek port açar, yavaştır. Hızlı testlerin pipeline'ını yavaşlatmasın.
+  -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\M09.IntegrationApi\M09.IntegrationApi.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Uygulamayı gerçek Kestrel portunda ayağa kaldırmak için (UseKestrel) -->
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <!-- Tarayıcı otomasyonu + xUnit entegrasyonu (PageTest, Expect) -->
+    <PackageReference Include="Microsoft.Playwright.Xunit" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,46 @@
+<Project>
+  <!--
+    ============================================================================
+    Tüm eğitim modülleri için ORTAK derleme ayarları.
+    Directory.Build.props, bu klasör ve altındaki her .csproj tarafından
+    otomatik olarak yüklenir. Böylece TargetFramework gibi ayarları
+    20 ayrı projede tekrar etmek zorunda kalmayız.
+    ============================================================================
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Eğitim projesi: uyarıları görmek isteriz ama derlemeyi durdurmasınlar. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+
+    <!-- Merkezi paket sürüm yönetimi: sürümler Directory.Packages.props'ta. -->
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <!--
+    Adı ".Tests" ile biten her proje otomatik olarak bir TEST PROJESİ sayılır ve
+    ortak test paketlerini alır. Modül başına csproj'larda tekrar yazmayız.
+  -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+    <!-- xUnit: test framework'ü (testleri TANIMLAR) -->
+    <PackageReference Include="xunit" />
+    <!-- VSTest adaptörü: testleri KEŞFEDİP ÇALIŞTIRAN platform tarafı -->
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <!-- Kod kapsama (coverage) verisi toplamak için -->
+    <PackageReference Include="coverlet.collector" />
+  </ItemGroup>
+
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+    <!-- Her test dosyasında "using Xunit;" yazmamak için global using. -->
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

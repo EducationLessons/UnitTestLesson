@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using NLayer.Core;
 using NLayer.Core.DTOs;
 

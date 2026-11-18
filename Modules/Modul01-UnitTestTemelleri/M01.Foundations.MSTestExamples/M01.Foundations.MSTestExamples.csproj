@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    KONU 04 — MSTest örneği.
+    Proje adı bilerek ".Tests" ile BİTMİYOR: Directory.Build.props, ".Tests" ile biten
+    projelere otomatik olarak xUnit v2 ekler. Burada framework'ü kendimiz seçiyoruz.
+  -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- "MSTest" meta paketi: TestFramework + TestAdapter + Analyzers + Microsoft.NET.Test.Sdk -->
+    <PackageReference Include="MSTest" />
+    <PackageReference Include="coverlet.collector" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\M01.Foundations\M01.Foundations.csproj" />
+  </ItemGroup>
+
+</Project>

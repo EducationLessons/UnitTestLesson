@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    KONU 05–06 — xUnit v3 ve Microsoft.Testing.Platform (MTP) örneği.
+
+    v3 test projesi KENDİ KENDİNE ÇALIŞAN bir uygulamadır (OutputType = Exe).
+    Aynı proje üç şekilde çalışır (komutlar README'de):
+      1) dotnet test (çözümle birlikte)  → VSTest + xunit.runner.visualstudio
+      2) dotnet run                      → xUnit'in kendi in-process konsol runner'ı
+      3) dotnet run + MTP özellikleri    → Microsoft.Testing.Platform runner'ı
+
+    Repo genelinde VSTest kullandığımız için global.json ile MTP moduna GEÇMİYORUZ:
+    aynı çözümde karışık VSTest/MTP çalıştırmaktan kaçının (slayt 9).
+
+    Proje adı bilerek ".Tests" ile BİTMİYOR: Directory.Build.props, ".Tests" ile biten
+    projelere otomatik olarak xUnit v2 ekler; v2 ile v3 aynı projede bir arada olamaz.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+
+    <!--
+      xunit.v3 4.x varsayılan olarak bir MTP uygulamasıdır. .NET 10+ SDK'da MTP projesi
+      VSTest modundaki "dotnet test" içinde ÇALIŞMAZ ("Testing with VSTest target is no longer
+      supported..."). Çözümün geri kalanı VSTest kullandığı için MTP'yi burada KAPATIYORUZ;
+      MTP'yi görmek isteyen komut satırından "-p:...=true" ile açar.
+    -->
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+    <UseMicrosoftTestingPlatformRunner>false</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- xunit.v3: framework + yerleşik MTP runner'ı -->
+    <PackageReference Include="xunit.v3" />
+    <!-- VSTest adaptörü: "dotnet test" (VSTest modu) ve IDE'ler için -->
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="coverlet.collector" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\M01.Foundations\M01.Foundations.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

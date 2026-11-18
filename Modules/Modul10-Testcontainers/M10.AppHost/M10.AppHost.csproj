@@ -1,0 +1,32 @@
+<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+
+  <!--
+    KONU 07 — .NET Aspire AppHost.
+    Uygulamanın TÜM kaynak grafiğini (PostgreSQL + Redis + API) tek yerde tanımlar.
+    Aynı grafik hem yerel geliştirmede (dotnet run) hem de sistem testlerinde
+    (Aspire.Hosting.Testing) kullanılır.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <UserSecretsId>m10-apphost-7c2f4e1a</UserSecretsId>
+    <!-- ASPIRE010: Aspire CLI paketi kullanılmıyor; AppHost'u dotnet run / testlerle çalıştırıyoruz. -->
+    <NoWarn>$(NoWarn);ASPIRE010</NoWarn>
+  </PropertyGroup>
+
+  <!-- Aspire.AppHost.Sdk, Aspire.Hosting.AppHost paketini KENDİSİ (örtük) ekler.
+       Merkezi sürüm dosyasında da tanımlıysa NU1009 hatası alınır; burada kaldırıyoruz. -->
+  <ItemGroup>
+    <PackageVersion Remove="Aspire.Hosting.AppHost" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" />
+    <PackageReference Include="Aspire.Hosting.Redis" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\M10.ContainerApi\M10.ContainerApi.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    KONU 04 — NUnit örneği.
+    Proje adı bilerek ".Tests" ile BİTMİYOR: Directory.Build.props, ".Tests" ile biten
+    projelere otomatik olarak xUnit v2 ekler. Burada framework'ü kendimiz seçiyoruz.
+  -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- NUnit: testleri TANIMLAR -->
+    <PackageReference Include="NUnit" />
+    <!-- NUnit3TestAdapter: VSTest'in NUnit testlerini keşfedip çalıştırmasını sağlar -->
+    <PackageReference Include="NUnit3TestAdapter" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="coverlet.collector" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\M01.Foundations\M01.Foundations.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="NUnit.Framework" />
+  </ItemGroup>
+
+</Project>

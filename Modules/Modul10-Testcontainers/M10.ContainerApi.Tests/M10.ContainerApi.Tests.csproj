@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\M10.ContainerApi\M10.ContainerApi.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Tek kullanımlık GERÇEK altyapı -->
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Testcontainers.Redis" />
+    <PackageReference Include="Testcontainers.RabbitMq" />
+    <PackageReference Include="Testcontainers.Kafka" />
+    <!-- KONU 05 — veritabanını testler arasında hızlı ve şemayı bozmadan sıfırlamak -->
+    <PackageReference Include="Respawn" />
+    <PackageReference Include="FluentAssertions" />
+  </ItemGroup>
+
+</Project>
