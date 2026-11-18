@@ -16,10 +16,10 @@ public class ManualStubExampleTests
     // Manual Stub Implementation - Returns predefined data
     private class ProductRepositoryStub : IGenericRepository<Product>
     {
-        private readonly Product _productToReturn;
+        private readonly Product? _productToReturn;
         private readonly List<Product> _productsToReturn;
 
-        public ProductRepositoryStub(Product productToReturn = null, List<Product> productsToReturn = null)
+        public ProductRepositoryStub(Product? productToReturn = null, List<Product>? productsToReturn = null)
         {
             _productToReturn = productToReturn;
             _productsToReturn = productsToReturn ?? new List<Product>();
@@ -28,7 +28,7 @@ public class ManualStubExampleTests
         public Task<Product> GetByIdAsync(int id)
         {
             // Stub: Always returns the predefined product
-            return Task.FromResult(_productToReturn);
+            return Task.FromResult(_productToReturn!);
         }
 
         public Task<bool> AnyAsync(Expression<Func<Product, bool>> expression)

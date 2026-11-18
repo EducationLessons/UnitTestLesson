@@ -13,7 +13,7 @@ namespace NLayer.Repository.Migrations
 {
     [DbContext(typeof(AppDbContext))]
     [Migration("20240406122539_initial")]
-    partial class initial
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

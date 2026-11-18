@@ -22,9 +22,6 @@ public class ManualMockExampleTests
         private readonly Dictionary<string, ExpectedCall> _expectations = new();
         private readonly List<string> _actualCalls = new();
 
-        // Verification flags
-        private bool _wasVerified = false;
-
         public ProductRepositoryMock(bool strictMode = true)
         {
             _strictMode = strictMode;
@@ -75,7 +72,6 @@ public class ManualMockExampleTests
         // Verify all expectations were met
         public void Verify()
         {
-            _wasVerified = true;
             foreach (var expectation in _expectations.Values)
             {
                 var actualCount = _actualCalls.Count(c => c.StartsWith(expectation.MethodName));
@@ -163,14 +159,14 @@ public class ManualMockExampleTests
                     throw new MockVerificationException(
                         $"Expected GetByIdAsync with id={expectation.ExpectedParameter}, but got id={id}");
                 }
-                return Task.FromResult((Product)expectation.ReturnValue);
+                return Task.FromResult((Product)expectation.ReturnValue!);
             }
             else if (_strictMode)
             {
                 throw new MockVerificationException($"Unexpected call to GetByIdAsync");
             }
 
-            return Task.FromResult<Product>(null);
+            return Task.FromResult<Product>(null!);
         }
 
         // Other methods throw in strict mode if called unexpectedly
@@ -206,10 +202,10 @@ public class ManualMockExampleTests
         // Helper class
         private class ExpectedCall
         {
-            public string MethodName { get; set; }
+            public required string MethodName { get; set; }
             public int ExpectedTimes { get; set; }
-            public object ExpectedParameter { get; set; }
-            public object ReturnValue { get; set; }
+            public required object ExpectedParameter { get; set; }
+            public object? ReturnValue { get; set; }
         }
     }
 

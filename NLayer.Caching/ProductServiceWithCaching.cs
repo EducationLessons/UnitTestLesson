@@ -55,12 +55,12 @@ public class ProductServiceWithCaching : IProductService
     public Task<IEnumerable<Product>> GetAllAsync()
     {
         var products = _memoryCache.Get<IEnumerable<Product>>(CacheProductKey);
-        return Task.FromResult(products);
+        return Task.FromResult(products ?? []);
     }
 
     public Task<Product> GetByIdAsync(int id)
     {
-        var product = _memoryCache.Get<List<Product>>(CacheProductKey).FirstOrDefault(x => x.Id == id);
+        var product = _memoryCache.Get<List<Product>>(CacheProductKey)?.FirstOrDefault(x => x.Id == id);
 
         if (product == null) throw new NotFoundExcepiton($"{typeof(Product).Name}({id}) not found");
 
@@ -99,7 +99,7 @@ public class ProductServiceWithCaching : IProductService
 
     public IQueryable<Product> Where(Expression<Func<Product, bool>> expression)
     {
-        return _memoryCache.Get<List<Product>>(CacheProductKey).Where(expression.Compile()).AsQueryable();
+        return (_memoryCache.Get<List<Product>>(CacheProductKey) ?? []).Where(expression.Compile()).AsQueryable();
     }
 
 

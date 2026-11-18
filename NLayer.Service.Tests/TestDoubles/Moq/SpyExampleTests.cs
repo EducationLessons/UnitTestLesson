@@ -87,7 +87,7 @@ public class SpyExampleTests
         var spyRepository = new Mock<IGenericRepository<Product>>();
         var spyUnitOfWork = new Mock<IUnitOfWork>();
 
-        Product capturedProduct = null;
+        Product? capturedProduct = null;
 
         var productToRemove = new Product
         {
@@ -120,7 +120,7 @@ public class SpyExampleTests
         var spyRepository = new Mock<IGenericRepository<Product>>();
         var spyUnitOfWork = new Mock<IUnitOfWork>();
 
-        IEnumerable<Product> capturedProducts = null;
+        IEnumerable<Product>? capturedProducts = null;
 
         var products = new List<Product>
         {

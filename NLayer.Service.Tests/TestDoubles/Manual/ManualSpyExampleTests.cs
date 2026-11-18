@@ -32,9 +32,9 @@ public class ManualSpyExampleTests
         // Track call sequence
         public List<string> CallSequence { get; } = new();
 
-        private readonly Product _productToReturn;
+        private readonly Product? _productToReturn;
 
-        public ProductRepositorySpy(Product productToReturn = null)
+        public ProductRepositorySpy(Product? productToReturn = null)
         {
             _productToReturn = productToReturn;
         }
@@ -79,7 +79,7 @@ public class ManualSpyExampleTests
             GetByIdAsyncCallCount++;
             RequestedIds.Add(id);
             CallSequence.Add($"GetByIdAsync(Id={id})");
-            return Task.FromResult(_productToReturn);
+            return Task.FromResult(_productToReturn!);
         }
 
         // Other methods (not being spied on in these tests)

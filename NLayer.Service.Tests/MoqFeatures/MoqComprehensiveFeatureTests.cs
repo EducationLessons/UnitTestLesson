@@ -266,7 +266,7 @@ public class MoqComprehensiveFeatureTests
         // Callback with parameters: Capture parameters
         
         var mockRepository = new Mock<IGenericRepository<Product>>();
-        Product capturedProduct = null;
+        Product? capturedProduct = null;
         
         mockRepository.Setup(x => x.AddAsync(It.IsAny<Product>()))
             .Callback<Product>(p => capturedProduct = p)
