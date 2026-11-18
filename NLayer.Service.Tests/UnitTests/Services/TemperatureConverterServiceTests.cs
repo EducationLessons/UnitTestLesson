@@ -1,4 +1,4 @@
-using AutoMapper;
+using NLayer.Service.Mapping;
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -26,8 +26,8 @@ public class TemperatureConverterServiceTests
     // Mock logger - Used for testing instead of real logger
     private readonly Mock<ILogger<TemperatureConverterService>> _mockLogger;
 
-    // Mock mapper - Gerçek AutoMapper yerine test için kullan?l?r
-    // Mock mapper - Used for testing instead of real AutoMapper
+    // Mock mapper - Gerçek mapper yerine test için kullan?l?r
+    // Mock mapper - Used for testing instead of real mapper
     private readonly Mock<IMapper> _mockMapper;
 
     // Test edilecek servis instance'?

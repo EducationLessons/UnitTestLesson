@@ -12,7 +12,7 @@ Bu proje, **s?cakl?k dönü?türme servisi** ve **API endpoint'lerini** içermektedi
 ### ? 1. Business Logic (Service Layer)
 - `TemperatureConverterService` - Fahrenheit ? Celsius dönü?ümü
 - Logger entegrasyonu
-- AutoMapper kullan?m?
+- IMapper kullan?m?
 - Async/Sync metodlar
 
 ### ? 2. API Layer
@@ -171,7 +171,7 @@ $ dotnet test
 
 ### Logging & Mapping:
 - **ILogger** - .NET logging
-- **AutoMapper** - Object mapping
+- **IMapper** - Elle yazilan object mapping
 
 ---
 

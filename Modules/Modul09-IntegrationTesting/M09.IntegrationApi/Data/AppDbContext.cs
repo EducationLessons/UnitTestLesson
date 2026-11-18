@@ -31,7 +31,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             entity.Property(x => x.Author).IsRequired().HasMaxLength(100);
 
             // SQLite decimal'i doğrudan desteklemez; dönüştürücü ile netleştiriyoruz.
-            entity.Property(x => x.PriceTry).HasConversion<double>();
+            // Fiyat KURUŞ olarak tam sayıda (INTEGER) saklanır: kesin ve sıralanabilir.
+            // double KULLANMAYIN: .NET 11'den itibaren (decimal)189.9d dönüşümü tam ikili
+            // değeri verir (189.90000000000000568...); para değeri gidiş-dönüşte bozulur.
+            entity.Property(x => x.PriceTry).HasConversion(
+                tl => (long)decimal.Round(tl * 100m, MidpointRounding.AwayFromZero),
+                kurus => kurus / 100m);
         });
 
         modelBuilder.Entity<BookReservation>(entity =>

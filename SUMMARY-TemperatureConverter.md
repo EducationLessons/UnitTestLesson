@@ -41,7 +41,7 @@ NLayer.Service/Services/
 
 **Ba??ml?l?klar:**
 - `ILogger<TemperatureConverterService>` - Loglama
-- `IMapper` - DTO mapping (AutoMapper)
+- `IMapper` - DTO mapping (elle yazilan, NLayer.Service/Mapping)
 
 **Özellikler:**
 - Fahrenheit'tan Celsius'a dönü?üm formülü: `(F - 32) × 5/9`
@@ -152,11 +152,10 @@ NLayer.API.Tests/
 ### Production Packages:
 ```xml
 <!-- NLayer.Service -->
-<PackageReference Include="AutoMapper" Version="13.0.1" />
 <PackageReference Include="FluentValidation.AspNetCore" Version="11.3.1" />
 
 <!-- NLayer.API -->
-<PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
+<PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
 ```
 
 ### Test Packages:

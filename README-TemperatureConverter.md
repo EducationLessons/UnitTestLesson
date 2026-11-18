@@ -171,7 +171,7 @@ Asenkron olarak dönü?üm yapar.
 
 ### Dependency Injection:
 - `ILogger<T>` - Loglama
-- `IMapper` - AutoMapper
+- `IMapper` - Elle yazilan esleme (NLayer.Service/Mapping)
 
 ---
 

@@ -92,7 +92,7 @@ public class LoggerVerificationTests
             x => x.Log(
                 LogLevel.Warning,
                 CheckoutService.CouponRejected,
-                It.Is<It.IsAnyType>((state, _) => state.ToString()!.Contains("GECERSIZ")),
+                It.Is<It.IsAnyType>((state, _) => state != null && state.ToString()!.Contains("GECERSIZ")),
                 It.IsAny<Exception?>(),
                 It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
             Times.Once);

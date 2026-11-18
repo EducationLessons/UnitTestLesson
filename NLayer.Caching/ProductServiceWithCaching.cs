@@ -1,5 +1,5 @@
 ﻿using System.Linq.Expressions;
-using AutoMapper;
+using NLayer.Service.Mapping;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using NLayer.Core;

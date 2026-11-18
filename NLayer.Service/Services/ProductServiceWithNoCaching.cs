@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using NLayer.Service.Mapping;
 using NLayer.Core;
 using NLayer.Core.DTOs;
 using NLayer.Core.Repositories;

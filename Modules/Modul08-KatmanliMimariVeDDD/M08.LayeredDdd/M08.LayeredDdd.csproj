@@ -12,10 +12,8 @@
     -->
   </PropertyGroup>
 
-  <ItemGroup>
-    <!-- Yalnızca Application/ApplicationServiceRegistration kullanır (IServiceCollection).
-         CQRS altyapısı elle yazılmıştır; MediatR bilinçli olarak YOK (13.x+ ticari lisanslı). -->
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
-  </ItemGroup>
+  <!-- IServiceCollection (Application/ApplicationServiceRegistration) .NET 11'den itibaren framework'ün
+       parçasıdır; ayrı paket gerekmez (NU1510).
+       CQRS altyapısı elle yazılmıştır; MediatR bilinçli olarak YOK (13.x+ ticari lisanslı). -->
 
 </Project>
