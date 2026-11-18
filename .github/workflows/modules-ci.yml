@@ -1,13 +1,14 @@
 # ============================================================================
 # Modern .NET Testing eğitim modülleri — Sürekli Entegrasyon
 #
-# MODÜL 10, KONU 06'nın canlı örneği:
+# MODÜL 10, KONU 08'in canlı örneği:
 # GitHub tarafından barındırılan runner'larda Docker HAZIR gelir; bu yüzden
 # Testcontainers için ayrı bir "services:" tanımına gerek YOKTUR.
 #
-# İş akışı iki aşamalıdır — bu, Modül 01'deki TEST PİRAMİDİNİN CI karşılığıdır:
-#   1) hizli-testler   : Docker gerekmeyen 9 modül. Saniyeler içinde geri bildirim.
-#   2) altyapi-testleri: Testcontainers kullanan Modül 10. Daha yavaş, daha gerçekçi.
+# İş akışı üç aşamalıdır — bu, Modül 01'deki TEST PİRAMİDİNİN CI karşılığıdır:
+#   1) hizli-testler   : Docker ve tarayıcı gerekmeyen 9 modül. Saniyeler içinde geri bildirim.
+#   2) e2e-testleri    : Modül 09'daki Playwright testleri. Gerçek tarayıcı, az sayıda test.
+#   3) altyapi-testleri: Testcontainers ve Aspire kullanan Modül 10. Daha yavaş, daha gerçekçi.
 # ============================================================================
 name: Egitim Modulleri CI
 
@@ -52,7 +53,7 @@ jobs:
         run: |
           dotnet test UnitTestLesson.sln \
             --no-build -c Release \
-            --filter "FullyQualifiedName!~M10" \
+            --filter "FullyQualifiedName!~M10&Kapsam!=E2E" \
             --logger "trx;LogFileName=test-results.trx" \
             --collect:"XPlat Code Coverage" \
             --results-directory ./TestResults
@@ -77,6 +78,49 @@ jobs:
           path: |
             TestResults/**/*.trx
             coveragereport/**
+
+  e2e-testleri:
+    name: Uçtan uca testler (Modül 09 · Playwright)
+    runs-on: ubuntu-latest
+    needs: hizli-testler
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: .NET SDK kur
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: NuGet önbelleği
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Modules/Directory.Packages.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Build
+        run: dotnet build Modules/Modul09-IntegrationTesting/M09.IntegrationApi.E2E.Tests -c Release
+
+      # Fixture ilk çalıştırmada Chromium'u kendisi indirir; CI'da ayrıca
+      # --with-deps ile işletim sistemi kütüphaneleri de kurulmalıdır.
+      - name: Chromium ve sistem bağımlılıklarını kur
+        run: pwsh Modules/Modul09-IntegrationTesting/M09.IntegrationApi.E2E.Tests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+
+      - name: Playwright testleri
+        run: |
+          dotnet test Modules/Modul09-IntegrationTesting/M09.IntegrationApi.E2E.Tests \
+            --no-build -c Release \
+            --logger "trx;LogFileName=e2e-results.trx" \
+            --results-directory ./TestResults
+
+      - name: Sonuçları ve trace'leri yükle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-sonuclari
+          path: |
+            TestResults/**/*.trx
+            **/playwright-traces/*.zip
 
   altyapi-testleri:
     name: Altyapı testleri (Modül 10 · Testcontainers)
@@ -104,6 +148,8 @@ jobs:
         run: |
           docker pull postgres:17-alpine
           docker pull redis:7-alpine
+          docker pull rabbitmq:4.1-alpine
+          docker pull confluentinc/cp-kafka:7.9.0
 
       - name: Restore & Build
         run: |
@@ -115,6 +161,13 @@ jobs:
           dotnet test Modules/Modul10-Testcontainers/M10.ContainerApi.Tests \
             --no-build -c Release \
             --logger "trx;LogFileName=testcontainers-results.trx" \
+            --results-directory ./TestResults
+
+      - name: Aspire sistem testleri
+        run: |
+          dotnet test Modules/Modul10-Testcontainers/M10.AppHost.Tests \
+            --no-build -c Release \
+            --logger "trx;LogFileName=aspire-results.trx" \
             --results-directory ./TestResults
 
       - name: Sonuçları yükle

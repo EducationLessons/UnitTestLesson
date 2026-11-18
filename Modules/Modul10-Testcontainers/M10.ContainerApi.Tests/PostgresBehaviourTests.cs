@@ -149,8 +149,11 @@ public class PostgresBehaviourTests(InfrastructureFixture fixture) : IAsyncLifet
     [Fact]
     public async Task Truncate_RestartsIdentitySequence()
     {
-        // Sıfırlama stratejimizin GERÇEKTEN çalıştığını doğruluyoruz.
-        // Paylaşılan container kullanıyorsanız bu test, izolasyon garantinizdir.
+        // Elle yazılan alternatifin (TRUNCATE ... RESTART IDENTITY) GERÇEKTEN
+        // kimlik sayacını sıfırladığını doğruluyoruz. Ana sıfırlama yöntemi Respawn
+        // sayacı sıfırlamadığı için önce TRUNCATE ile temiz bir başlangıç alıyoruz.
+        await fixture.TruncateDatabaseAsync();
+
         await using (var db = fixture.CreateDbContext())
         {
             db.Tickets.Add(NewTicket("DST-0001"));
@@ -158,7 +161,7 @@ public class PostgresBehaviourTests(InfrastructureFixture fixture) : IAsyncLifet
             db.Tickets.Single().Id.Should().Be(1);
         }
 
-        await fixture.ResetDatabaseAsync();
+        await fixture.TruncateDatabaseAsync();
 
         await using (var db = fixture.CreateDbContext())
         {

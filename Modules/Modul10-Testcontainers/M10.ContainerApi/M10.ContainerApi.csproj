@@ -12,6 +12,9 @@
          sürümü açıkça hizalıyoruz (aksi halde MSB3277 sürüm çakışması uyarısı alınır). -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
     <PackageReference Include="StackExchange.Redis" />
+    <!-- Mesaj broker istemcileri (KONU 06 — gerçek protokolle test) -->
+    <PackageReference Include="RabbitMQ.Client" />
+    <PackageReference Include="Confluent.Kafka" />
   </ItemGroup>
 
 </Project>

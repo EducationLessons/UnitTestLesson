@@ -5,7 +5,7 @@ using Microsoft.Extensions.Time.Testing;
 namespace M06.BestPractices.Tests;
 
 /// <summary>
-/// KONU 07 — "Legacy kodu güvenle test altına al"
+/// KONU 08 — "Legacy kodu güvenle test altına al"
 ///
 /// KARAKTERİZASYON TESTİ (characterization / golden master):
 /// Kodun NE YAPMASI GEREKTİĞİNİ değil, ŞU AN NE YAPTIĞINI kayıt altına alır.

@@ -6,7 +6,7 @@ using M10.ContainerApi.Tests.Infrastructure;
 namespace M10.ContainerApi.Tests;
 
 /// <summary>
-/// KONU 05 — "Mesaj/altyapı bileşenlerini GERÇEK protokolle test et"
+/// KONU 06 — "Mesaj/altyapı bileşenlerini GERÇEK protokolle test et"
 ///
 /// Redis container'ı; serileştirme, anahtar biçimi, TTL ve bayt semantiği
 /// gibi ancak gerçek sunucuda ortaya çıkan riskleri açığa çıkarır.

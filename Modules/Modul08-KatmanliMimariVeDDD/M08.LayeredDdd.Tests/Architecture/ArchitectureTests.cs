@@ -83,6 +83,50 @@ public class ArchitectureTests
     }
 
     [Fact]
+    public void Domain_ShouldNotDependOnCqrsOrDependencyInjection()
+    {
+        // Komut/handler/pipeline altyapısı bir UYGULAMA kaygısıdır; alan modeli onu TANIMAMALIDIR.
+        var result = Types.InAssembly(ProductionAssembly)
+            .That().ResideInNamespace(DomainNamespace)
+            .ShouldNot().HaveDependencyOnAny($"{ApplicationNamespace}.Cqrs", "Microsoft.Extensions.DependencyInjection")
+            .GetResult();
+
+        result.IsSuccessful.Should().BeTrue(
+            "kural ihlali yapan tipler: {0}",
+            string.Join(", ", result.FailingTypeNames ?? []));
+    }
+
+    [Fact]
+    public void CqrsInfrastructure_ShouldNotKnowConcreteUseCases()
+    {
+        // Genel altyapı (dispatcher, behavior) belirli kullanım senaryolarını TANIMAZ;
+        // bağımlılık ters yöndedir: UseCases → Cqrs.
+        var result = Types.InAssembly(ProductionAssembly)
+            .That().ResideInNamespace($"{ApplicationNamespace}.Cqrs")
+            .ShouldNot().HaveDependencyOn($"{ApplicationNamespace}.UseCases")
+            .GetResult();
+
+        result.IsSuccessful.Should().BeTrue(
+            "kural ihlali yapan tipler: {0}",
+            string.Join(", ", result.FailingTypeNames ?? []));
+    }
+
+    [Fact]
+    public void CommandHandlers_ShouldResideInUseCases()
+    {
+        // Handler bulmak için tahmin gerekmesin: hepsi tek bir yerde.
+        var result = Types.InAssembly(ProductionAssembly)
+            .That().HaveNameEndingWith("Handler")
+            .And().AreClasses()
+            .Should().ResideInNamespace($"{ApplicationNamespace}.UseCases")
+            .GetResult();
+
+        result.IsSuccessful.Should().BeTrue(
+            "yanlış yerdeki handler'lar: {0}",
+            string.Join(", ", result.FailingTypeNames ?? []));
+    }
+
+    [Fact]
     public void DomainEvents_ShouldBeSealed()
     {
         // Alan olayları geçmişte olmuş bir gerçeği anlatır; kalıtımla genişletilmemeli.

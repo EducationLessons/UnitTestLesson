@@ -1,0 +1,5 @@
+﻿{
+  Status: Approved,
+  Amount: 1250.50,
+  Machine: TheMachineName
+}

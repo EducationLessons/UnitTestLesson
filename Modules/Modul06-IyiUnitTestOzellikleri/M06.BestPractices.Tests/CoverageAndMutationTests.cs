@@ -4,7 +4,7 @@ using M06.BestPractices;
 namespace M06.BestPractices.Tests;
 
 /// <summary>
-/// KONU 05–06 — "Kapsam yanıltabilir" ve "Mutasyon testi testleri test eder"
+/// KONU 06–07 — "Kapsam yanıltabilir" ve "Mutasyon testi testleri test eder"
 ///
 /// KAPSAM (coverage) ne söyler?  → "Bu satır ÇALIŞTIRILDI."
 /// Ne söylemez?                  → "Bu satırın SONUCU doğrulandı."

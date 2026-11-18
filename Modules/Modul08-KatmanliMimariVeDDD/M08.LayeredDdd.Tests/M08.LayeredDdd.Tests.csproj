@@ -10,6 +10,8 @@
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <!-- Mimari kuralları çalıştırılabilir teste dönüştürmek için. -->
     <PackageReference Include="NetArchTest.Rules" />
+    <!-- Komut pipeline kayıt/entegrasyon testi için gerçek DI konteyneri (ServiceCollection). -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>
 
 </Project>

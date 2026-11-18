@@ -21,8 +21,8 @@ namespace M08.LayeredDdd.Tests.Application;
 ///   • port etkileşimleri (kaydedildi mi? olay yayınlandı mı?),
 ///   • hata yolları.
 ///
-/// Doğrulamadıklarımız: MediatR kayıtları, pipeline behavior'ları ve serileştirme.
-/// Onlar ENTEGRASYON testinin konusudur.
+/// Doğrulamadıklarımız: DI kayıtları, pipeline behavior'ları ve serileştirme.
+/// Onlar ENTEGRASYON testinin konusudur — bkz. CommandPipelineIntegrationTests.
 /// </summary>
 public class PlaceOrderHandlerTests
 {

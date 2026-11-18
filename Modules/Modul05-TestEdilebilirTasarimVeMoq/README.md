@@ -1,7 +1,7 @@
 # Modül 05 — Test Edilebilir Tasarım ve Moq ile Mock'lama
 
 **Projeler:** `M05.TestableDesign` · `M05.TestableDesign.Tests`
-**Test sayısı:** 40
+**Test sayısı:** 45
 
 ```bash
 dotnet test Modules/Modul05-TestEdilebilirTasarimVeMoq/M05.TestableDesign.Tests
@@ -21,7 +21,7 @@ dotnet test Modules/Modul05-TestEdilebilirTasarimVeMoq/M05.TestableDesign.Tests
 | 08–09 · Throws / Callback / SetupSequence / async | `MoqAdvancedTests.cs` |
 | 10 · ILogger doğrulaması | `LoggerVerificationTests.cs` + `Doubles/RecordingLogger.cs` |
 | 11 · HttpClient'ı handler sınırında taklit et | `HttpBoundaryTests.cs` + `Doubles/StubHttpMessageHandler.cs` |
-| 12 · NSubstitute alternatifi | `NSubstituteComparisonTests.cs` (sözdizimi karşılaştırması) |
+| 12 · NSubstitute alternatifi | `NSubstituteComparisonTests.cs` (aynı senaryo Moq ve NSubstitute ile yan yana, çalışan testler) |
 | 13 · Aşırı mock'lama | `OverMockingTests.cs` |
 
 ## Modülün en önemli iki testi
@@ -58,6 +58,26 @@ gw.Verify(x => x.CaptureAsync("AUTH-1", It.IsAny<Money>(), It.IsAny<Cancellation
 | Argümanı yakala | `.Callback<Money, CancellationToken>((m, _) => captured = m)` |
 | Sıralı yanıt | `.SetupSequence(...)` — **idareli!** |
 | Zamanlamayı test kontrol etsin | `.Returns(tcs.Task)` |
+
+## NSubstitute karşılığı
+
+```csharp
+var gw = Substitute.For<IPaymentGateway>();              // oluştur (.Object yok)
+gw.AuthorizeAsync(Arg.Any<Money>(), Arg.Any<CancellationToken>())
+  .Returns(Authorization.Approve("AUTH-1"));             // yapılandır
+var sut = new CheckoutService(gw, ...);                  // enjekte et
+await gw.Received(1).CaptureAsync("AUTH-1", Arg.Any<Money>(), Arg.Any<CancellationToken>());
+await gw.DidNotReceive().CaptureAsync(Arg.Any<string>(), Arg.Any<Money>(), Arg.Any<CancellationToken>());
+```
+
+| Moq | NSubstitute |
+|---|---|
+| `It.IsAny<T>()` / `It.Is<T>(...)` | `Arg.Any<T>()` / `Arg.Is<T>(...)` |
+| `.ThrowsAsync(ex)` | `.ThrowsAsync(ex)` (`using NSubstitute.ExceptionExtensions;`) |
+| `Verify(..., Times.Once)` / `Times.Never` | `Received(1)` / `DidNotReceive()` |
+
+> NSubstitute tuzağı: eşleştirici (`Arg.Any`) ile düz değeri aynı çağrıda karıştırmayın;
+> opsiyonel `CancellationToken`'a da `Arg.Any<CancellationToken>()` verin.
 | Tek satırlık dummy | `Mock.Of<T>()` |
 
 ## ILogger doğrulaması

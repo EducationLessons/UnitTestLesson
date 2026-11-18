@@ -4,10 +4,12 @@ Bu klasör, **Modern .NET Testing Masterclass** sunumundaki 10 modülün her bir
 çalışan, derlenen ve testleri geçen örnek kod içerir.
 
 - Her modül **kendi klasöründe**.
-- Her modülde **bir uygulama projesi** + **bir test projesi** var.
+- Her modülde **bir uygulama projesi** + **bir test projesi** var
+  (Modül 01'de ayrıca MSTest, NUnit ve xUnit v3 karşılaştırma projeleri; Modül 09'da Playwright
+  E2E projesi; Modül 10'da Aspire AppHost ve sistem testi projesi).
 - Tüm kod yorumları **Türkçe**; kod ve test isimleri sektör standardı İngilizce.
 
-> **Toplam: 311 test** — 310 geçiyor, 1 tanesi `[Fact(Skip = ...)]` dersini göstermek için
+> **Toplam: 392 test** — 391 geçiyor, 1 tanesi `[Fact(Skip = ...)]` dersini göstermek için
 > kasıtlı olarak atlanıyor.
 
 ---
@@ -19,11 +21,12 @@ dotnet build UnitTestLesson.sln
 dotnet test UnitTestLesson.sln
 ```
 
-Modül 10 (Testcontainers) için **Docker'ın çalışıyor olması** gerekir.
-Docker olmadan diğer 9 modül sorunsuz çalışır:
+Modül 10 (Testcontainers ve Aspire) için **Docker'ın çalışıyor olması** gerekir.
+Modül 09'daki Playwright testleri ilk çalıştırmada Chromium'u **kendisi indirir** (~1 dk).
+Docker ve tarayıcı olmadan diğer testler sorunsuz çalışır:
 
 ```bash
-dotnet test UnitTestLesson.sln --filter "FullyQualifiedName!~M10"
+dotnet test UnitTestLesson.sln --filter "FullyQualifiedName!~M10&Kapsam!=E2E"
 ```
 
 Tek bir modülü çalıştırmak:
@@ -38,16 +41,16 @@ dotnet test Modules/Modul05-TestEdilebilirTasarimVeMoq/M05.TestableDesign.Tests
 
 | # | Klasör | Uygulama projesi | Test sayısı | Ana konular |
 |---|--------|------------------|-------------|-------------|
-| 01 | `Modul01-UnitTestTemelleri` | `M01.Foundations` | 12 | Unit test tanımı, unit/integration/E2E sınırı, test piramidi, çözüm organizasyonu |
-| 02 | `Modul02-xUnitVeAssert` | `M02.XUnitBasics` | 31 | AAA, xUnit yaşam döngüsü, tüm Assert aileleri, FluentAssertions, snapshot |
-| 03 | `Modul03-TheoryVeVeriOdakliTestler` | `M03.DataDriven` | 57 | Fact/Theory, InlineData/MemberData/ClassData/TheoryData, Trait, Skip, fixture'lar, paralellik, property-based |
+| 01 | `Modul01-UnitTestTemelleri` | `M01.Foundations` | 30 | Unit test tanımı, unit/integration/E2E sınırı, test piramidi, MSTest/NUnit/xUnit karşılaştırması, xUnit v3 + MTP, çözüm organizasyonu |
+| 02 | `Modul02-xUnitVeAssert` | `M02.XUnitBasics` | 34 | AAA, xUnit yaşam döngüsü, tüm Assert aileleri, FluentAssertions, snapshot (elle + Verify) |
+| 03 | `Modul03-TheoryVeVeriOdakliTestler` | `M03.DataDriven` | 62 | Fact/Theory, InlineData/MemberData/ClassData/TheoryData, Trait, Skip, fixture'lar, paralellik, property-based (elle + FsCheck + CsCheck) |
 | 04 | `Modul04-TestDoubleTurleri` | `M04.TestDoubles` | 10 | Dummy, Stub, Fake, Spy, Mock — **elle yazılmış** |
-| 05 | `Modul05-TestEdilebilirTasarimVeMoq` | `M05.TestableDesign` | 40 | Test edilebilir tasarım, Moq'un tamamı, TimeProvider, builder/AutoFixture/Bogus, ILogger, HttpClient, aşırı mock'lama |
-| 06 | `Modul06-IyiUnitTestOzellikleri` | `M06.BestPractices` | 32 | Dört nitelik, kırılgan/mantık yüklü test, sıra bağımsızlığı, kapsam, mutasyon testi, legacy |
-| 07 | `Modul07-AspNetCoreMvcVeApi` | `M07.WebApp` | 47 | MVC controller, ActionResult, ModelState, FluentValidation, API CRUD, Minimal API, TempData/Claims, TDD |
-| 08 | `Modul08-KatmanliMimariVeDDD` | `M08.LayeredDdd` | 48 | Value object/Entity/Aggregate, değişmezler, alan olayları, use case handler, subcutaneous, mimari testler |
-| 09 | `Modul09-IntegrationTesting` | `M09.IntegrationApi` | 21 | WebApplicationFactory, servis değiştirme, test auth, EF sağlayıcı seçimi, WireMock.Net |
-| 10 | `Modul10-Testcontainers` | `M10.ContainerApi` | 13 | PostgreSQL + Redis container, async fixture, migration'lar, CI, kapsama raporu |
+| 05 | `Modul05-TestEdilebilirTasarimVeMoq` | `M05.TestableDesign` | 45 | Test edilebilir tasarım, Moq'un tamamı, NSubstitute karşılaştırması, TimeProvider, builder/AutoFixture/Bogus, ILogger, HttpClient, aşırı mock'lama |
+| 06 | `Modul06-IyiUnitTestOzellikleri` | `M06.BestPractices` | 43 | Dört nitelik, kırılgan/mantık yüklü test, sıra bağımsızlığı, flaky test teşhisi ve karantina, kapsam, mutasyon testi, legacy |
+| 07 | `Modul07-AspNetCoreMvcVeApi` | `M07.WebApp` | 53 | MVC controller (Index/Details/Create/Edit/Delete), ActionResult, ModelState, FluentValidation, API CRUD, Minimal API, TempData/Claims, TDD |
+| 08 | `Modul08-KatmanliMimariVeDDD` | `M08.LayeredDdd` | 61 | Value object/Entity/Aggregate, değişmezler, alan olayları, CQRS handler + pipeline (MediatR'sız), subcutaneous, mimari testler |
+| 09 | `Modul09-IntegrationTesting` | `M09.IntegrationApi` | 30 | WebApplicationFactory, servis değiştirme, test auth, EF sağlayıcı seçimi, WireMock.Net, background service, Playwright E2E |
+| 10 | `Modul10-Testcontainers` | `M10.ContainerApi` | 24 | PostgreSQL + Redis + RabbitMQ + Kafka container, async fixture, migration'lar, Respawn, .NET Aspire, CI, kapsama raporu |
 
 ---
 
@@ -56,12 +59,20 @@ dotnet test Modules/Modul05-TestEdilebilirTasarimVeMoq/M05.TestableDesign.Tests
 | Seçim | Sürüm | Gerekçe |
 |-------|-------|---------|
 | .NET | `net10.0` | Sunumdaki tüm modern API'ler (TimeProvider, TypedResults, `ExecuteDeleteAsync`) mevcut |
-| xUnit | `2.9.3` | Bkz. aşağıdaki **xUnit v2 / v3** notu |
+| xUnit | `2.9.3` (+ v3 `4.0.3` demo) | Bkz. aşağıdaki **xUnit v2 / v3** notu |
+| MSTest / NUnit | `4.5.3` / `4.6.1` | Sadece Modül 01 karşılaştırması |
 | Moq | `4.20.72` | Sunumun mock kütüphanesi |
+| NSubstitute | `5.3.0` | Moq'a alternatif (Modül 05) |
+| Verify.Xunit | `31.12.5` | Snapshot testi (Modül 02) |
+| FsCheck.Xunit / CsCheck | `3.6.0` / `5.0.1` | Property-based test (Modül 03) |
 | FluentAssertions | `7.2.2` | **7.x Apache-2.0 ve ücretsizdir**; 8.x ticari lisansa geçti |
-| Testcontainers | `4.15.0` | PostgreSQL ve Redis modülleri |
+| Testcontainers | `4.15.0` | PostgreSQL, Redis, RabbitMQ ve Kafka modülleri |
 | WireMock.Net | `2.15.0` | Programlanabilir HTTP sınırı |
 | NetArchTest.Rules | `1.3.2` | Mimari kuralları çalıştırılabilir test yapmak |
+| Respawn | `7.0.0` | Testler arası veritabanı sıfırlama (Modül 10), Apache-2.0 |
+| Microsoft.Playwright.Xunit | `1.65.0` | Tarayıcı ile uçtan uca test (Modül 09), MIT |
+| Aspire (Hosting, Testing) | `13.6.5` | Dağıtık uygulamanın sistem testi (Modül 10), MIT |
+| MediatR | **yok** | 13.x ve sonrası ticari lisanslı; Modül 08'deki CQRS örneği elle yazılmış bir dispatcher kullanır |
 
 Sürümler **merkezi olarak** [`Modules/Directory.Packages.props`](Directory.Packages.props) içinde tutulur
 (Central Package Management). Ortak derleme ayarları ise
@@ -70,22 +81,22 @@ otomatik olarak test paketlerini alır.
 
 ### xUnit v2 mi, v3 mü? (eğitmen notu)
 
-Sunumun 8. slaytı xUnit v3'ten ve Microsoft.Testing.Platform'dan (MTP) bahsediyor.
-Bu repoda **bilinçli olarak xUnit v2 + VSTest** kullanıldı. Sebep:
+Sunumun 8–9. slaytları xUnit v3'ten ve Microsoft.Testing.Platform'dan (MTP) bahsediyor.
+Ana modüller **xUnit v2 + VSTest** ile çalışır; v3 ve MTP, Modül 01'deki
+`M01.Foundations.XUnitV3Examples` projesinde ayrı olarak gösterilir.
 
-> Bu makinedeki **.NET SDK 10.0.400**, `dotnet test`'in MTP moduyla
-> **Microsoft.Testing.Platform 2.3.3** (xUnit v3 4.0.0'ın zorunlu kıldığı sürüm) arasında
-> uyumsuzdur: `global.json` ile MTP'ye geçildiğinde test modülü başlar ama
-> **"Zero tests ran" (çıkış kodu 5)** döner. Aynı sorun MSTest ile de tekrarlanıyor,
-> yani xUnit'e özgü değil — SDK ↔ MTP sürüm uyumsuzluğu.
+- `dotnet test` (VSTest) ile çözümün geri kalanıyla birlikte çalışır.
+- `dotnet run --project ...` ile **kendi kendini çalıştıran** (self-executing) test uygulaması olarak çalışır.
+- MTP ile: `dotnet run --project ... -p:UseMicrosoftTestingPlatformRunner=true -p:IsTestingPlatformApplication=true`
 
-xUnit v2, sunumun anlattığı her şeyi (Fact, Theory, InlineData, MemberData, ClassData,
-TheoryData, IClassFixture, Collection fixture, IAsyncLifetime, Assert ailesi) birebir kapsıyor.
-v3'e geçmek istediğinizde yapılacaklar Modül 01 README'sinde adım adım yazıyor.
+Eskiden bu notta yazan "SDK 10.0.400 + MTP = Zero tests ran" sorunu **.NET SDK 11.0.100'de
+tekrarlanmıyor**. Repo yine de bilinçli olarak tek platformda (VSTest) kalıyor; slayt 9'un
+uyarısı: aynı repoda VSTest ve MTP çalıştırmalarını karıştırmayın.
+Tüm repoyu v3'e taşımak için adımlar Modül 01 README'sinde.
 
 ---
 
-## Kod kapsama raporu (Modül 10, Konu 07)
+## Kod kapsama raporu (Modül 10, Konu 09)
 
 ```bash
 dotnet test UnitTestLesson.sln --collect:"XPlat Code Coverage"
@@ -96,7 +107,7 @@ open coveragereport/index.html
 
 > Modül 06'nın dersini unutmayın: kapsama bir **kalite notu değil**, bir **boşluk bulma aracıdır**.
 
-## Mutasyon testi (Modül 06, Konu 06)
+## Mutasyon testi (Modül 06, Konu 07)
 
 ```bash
 dotnet tool install -g dotnet-stryker

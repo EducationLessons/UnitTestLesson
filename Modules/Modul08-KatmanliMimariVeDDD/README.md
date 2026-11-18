@@ -1,7 +1,7 @@
 # Modül 08 — Katmanlı Mimarilerde ve DDD'de Test
 
 **Projeler:** `M08.LayeredDdd` · `M08.LayeredDdd.Tests`
-**Test sayısı:** 48
+**Test sayısı:** 61
 
 ```bash
 dotnet test Modules/Modul08-KatmanliMimariVeDDD/M08.LayeredDdd.Tests
@@ -19,8 +19,10 @@ M08.LayeredDdd/
     Events/        OrderPlaced, OrderCancelled
     Services/      ShippingDiscountService
   Application/     ← kullanım senaryoları. Yalnızca Domain'e bağımlı.
+    Cqrs/          ICommand, ICommandHandler, ICommandPipelineBehavior, CommandDispatcher, ValidationBehavior
     Ports/         IOrderRepository, ICustomerDirectory, IDomainEventPublisher
-    UseCases/      PlaceOrderHandler
+    UseCases/      PlaceOrderHandler, PlaceOrderCommandValidator
+    ApplicationServiceRegistration.cs  ← AddApplication() DI kayıtları
   Infrastructure/  ← teknoloji adaptörleri. Application'ı tanır.
 ```
 
@@ -35,12 +37,37 @@ M08.LayeredDdd/
 | 02 · Testleri katman ve kapsama göre organize et | `Tests/Domain/`, `Tests/Application/`, `Tests/Architecture/` |
 | 03 · Alan testleri iş kararlarını korur | `Domain/EntityAndAggregateTests.cs` |
 | 04 · Application testleri kullanım senaryolarını doğrular | `Application/PlaceOrderHandlerTests.cs` |
-| 05 · CQRS/MediatR handler'ları | aynı dosya (handler doğrudan `new`'lenir) |
+| 05 · CQRS/MediatR handler'ları | handler: `PlaceOrderHandlerTests.cs` (doğrudan `new`) · behavior: `Application/CommandPipelineTests.cs` · kayıt + pipeline: `Application/CommandPipelineIntegrationTests.cs` |
 | 06 · Subcutaneous testler | `Application/SubcutaneousTests.cs` |
 | 07 · Value object / Entity / Aggregate | `Domain/ValueObjectTests.cs`, `Domain/EntityAndAggregateTests.cs` |
 | 08 · Değişmezler her işlemden sonra geçerli olmalı | `EntityAndAggregateTests` (aggregate bölümü) |
 | 09 · Alan olayları ve alan servisleri | `Domain/DomainEventTests.cs` |
 | 10 · Mimari testler | `Architecture/ArchitectureTests.cs` |
+
+## CQRS: neden MediatR yok?
+
+Slayt 78 MediatR handler'larından bahsediyor. **MediatR 13+ ticari lisanslıdır**; bu yüzden
+burada aynı deseni **bağımlılıksız, elle** yazdık (`Application/Cqrs/`, ~100 satır).
+MediatR ve benzeri kütüphaneler aynı deseni uygular, kavramlar birebir eşleşir:
+
+| Bu repo | MediatR |
+|---|---|
+| `ICommand<TResult>` | `IRequest<TResponse>` |
+| `ICommandHandler<TCommand, TResult>` | `IRequestHandler<,>` |
+| `ICommandPipelineBehavior<,>` | `IPipelineBehavior<,>` |
+| `ICommandDispatcher.SendAsync` | `IMediator.Send` |
+| `services.AddApplication()` | `services.AddMediatR(...)` |
+
+Test stratejisi, kütüphane hangisi olursa olsun **aynıdır**:
+
+| Ne test ediliyor | Nasıl | Dosya |
+|---|---|---|
+| Handler (iş akışı) | Doğrudan `new`, DI yok | `PlaceOrderHandlerTests.cs` |
+| Behavior (doğrulama) | Doğrudan `new`, sahte `next` delegesi | `CommandPipelineTests.cs` |
+| Kayıtlar, behavior sırası, kısa devre | Gerçek `ServiceCollection` + `AddApplication()` | `CommandPipelineIntegrationTests.cs` |
+
+`Behaviors_RunInRegistrationOrder_AroundTheHandler` bir **sıralama** doğrulaması yapar —
+burada meşrudur, çünkü sıra test edilen davranışın kendisidir.
 
 ## Üç tip, üç farklı test odağı
 
@@ -66,7 +93,7 @@ karşılığında bir test vardır — hem **reddedildiğini** hem de reddedildi
 
 ## Mimari testler
 
-`ArchitectureTests` altı kuralı çalıştırılabilir hale getiriyor:
+`ArchitectureTests` dokuz kuralı çalıştırılabilir hale getiriyor:
 
 1. Domain → Application bağımlılığı **yok**
 2. Domain → Infrastructure bağımlılığı **yok**
@@ -74,6 +101,9 @@ karşılığında bir test vardır — hem **reddedildiğini** hem de reddedildi
 4. Domain → EF Core / ASP.NET Core bağımlılığı **yok**
 5. Alan olayları `sealed`
 6. `Application/Ports` içindekiler arayüz
+7. Domain → CQRS altyapısı / DI bağımlılığı **yok**
+8. `Application/Cqrs` (genel altyapı) → `UseCases` bağımlılığı **yok**
+9. Adı `Handler` ile biten sınıflar `Application/UseCases` içinde
 
 Deneyin: `Domain/Entities/Order.cs`'e `using M08.LayeredDdd.Infrastructure;` ekleyin
 ve testi çalıştırın — mimari ihlali **derleme sonrası anında** yakalanır.

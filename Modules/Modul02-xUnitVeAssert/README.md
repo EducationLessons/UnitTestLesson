@@ -1,7 +1,7 @@
 # Modül 02 — xUnit'e Giriş ve Assert Metotları
 
 **Projeler:** `M02.XUnitBasics` · `M02.XUnitBasics.Tests`
-**Test sayısı:** 31
+**Test sayısı:** 34
 
 ```bash
 dotnet test Modules/Modul02-xUnitVeAssert/M02.XUnitBasics.Tests
@@ -20,7 +20,7 @@ dotnet test Modules/Modul02-xUnitVeAssert/M02.XUnitBasics.Tests
 | 07 · Aralık ve tip assert'leri | `RangeAndTypeAssertionTests.cs` |
 | 08 · İstisna testleri | `ExceptionAssertionTests.cs` |
 | 09 · FluentAssertions | `FluentAssertionsTests.cs` |
-| 10 · Verify / snapshot | `SnapshotTests.cs` + `Snapshots/Invoice.verified.txt` |
+| 10 · Verify / snapshot | Önce mekanizma: `SnapshotTests.cs` + `Snapshots/Invoice.verified.txt` — sonra kütüphane: `VerifySnapshotTests.cs` + `Snapshots/Verify/*.verified.txt` |
 
 ## Öne çıkan anlar
 
@@ -51,7 +51,37 @@ cp Modules/Modul02-xUnitVeAssert/M02.XUnitBasics.Tests/bin/Debug/net10.0/Snapsho
 ```
 
 Gerçek projede bu akışı **Verify** (VerifyTests/Verify) kütüphanesi otomatikleştirir.
-Burada bağımlılık eklemeden mekanizmayı elle gösteriyoruz.
+Önce yukarıdaki el yapımı hâlle mekanizmayı gösterin, sonra `VerifySnapshotTests.cs`'e geçin.
+
+## Verify ile aynı akış (`Verify.Xunit`)
+
+`VerifySnapshotTests.cs` üç şeyi gösterir:
+
+| Test | Ders |
+|---|---|
+| `Render_InvoiceText_MatchesVerifiedSnapshot` | Aynı fatura metni, tek satır `Verify(rendered)` |
+| `ObjectGraph_IsSerialized_AndVolatileValuesAreScrubbed` | Nesne grafiği okunaklı metne serileşir; `Guid`/`DateTime` otomatik olarak `Guid_1`/`DateTime_1` olur |
+| `CustomScrubbing_RemovesMembersAndMachineSpecificValues` | `IgnoreMember(...)` ve `ScrubMachineName()` ile sözleşmeye ait olmayan değerleri temizleme |
+
+Canlı gösterim:
+
+```bash
+# 1) Onaylanmış Verify dosyalarını silin
+rm Modules/Modul02-xUnitVeAssert/M02.XUnitBasics.Tests/Snapshots/Verify/*.verified.txt
+
+# 2) Testler kırılır; Verify KAYNAK klasörüne *.received.txt yazar
+dotnet test Modules/Modul02-xUnitVeAssert/M02.XUnitBasics.Tests
+
+# 3) İçeriği İNCELEYİN, sonra .received → .verified olarak yeniden adlandırın
+cd Modules/Modul02-xUnitVeAssert/M02.XUnitBasics.Tests/Snapshots/Verify
+for f in *.received.txt; do mv "$f" "${f/.received./.verified.}"; done
+```
+
+Notlar:
+- `*.received.*` dosyaları `.gitignore`'da; `*.verified.*` dosyaları kaynak kontrole **girer**.
+- `.gitattributes`, `*.verified.txt` için satır sonunu `lf` sabitler (Windows/macOS farkı testi kırmasın).
+- Diff aracının otomatik açılması `VerifyModuleInitializer` içinde `DiffRunner.Disabled = true` ile kapalı.
+  Farkı Rider/VS Code'da canlı göstermek isterseniz o satırı yorum satırı yapın.
 
 ## Sınıfta sorulacak sorular
 

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kitaplar</title>
+  <!--
+    KONU 10 — Uçtan uca (E2E) Playwright testlerinin sürdüğü küçük sayfa.
+    Bilinçli olarak framework'süz: test edilen şey kullanıcının gördüğü davranış,
+    sayfanın nasıl yazıldığı değil. data-testid öznitelikleri testler için
+    KARARLI tutamaçlardır; CSS sınıfları değişse de testler kırılmaz.
+  -->
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; color: #161a1d; }
+    form { display: grid; gap: .5rem; margin-bottom: 1.5rem; }
+    label { display: grid; gap: .25rem; }
+    .error { color: #b00020; min-height: 1.25rem; }
+    ul { padding-left: 1.25rem; }
+  </style>
+</head>
+<body>
+  <h1>Kitaplar</h1>
+
+  <form id="add-book">
+    <label>ISBN <input name="isbn" required></label>
+    <label>Başlık <input name="title" required></label>
+    <label>Yazar <input name="author" required></label>
+    <label>Fiyat (TL) <input name="priceTry" type="number" step="0.01" required></label>
+    <label>Yayın yılı <input name="publishedYear" type="number" required></label>
+    <button type="submit">Kitap ekle</button>
+    <p class="error" data-testid="form-error" role="alert"></p>
+  </form>
+
+  <h2>Liste (<span data-testid="book-count">0</span>)</h2>
+  <ul data-testid="book-list"></ul>
+
+  <script>
+    const list = document.querySelector('[data-testid="book-list"]');
+    const count = document.querySelector('[data-testid="book-count"]');
+    const error = document.querySelector('[data-testid="form-error"]');
+    const form = document.getElementById('add-book');
+
+    async function loadBooks() {
+      const books = await (await fetch('/api/books')).json();
+      list.replaceChildren(...books.map(b => {
+        const li = document.createElement('li');
+        li.dataset.testid = 'book-row';
+        li.textContent = `${b.title} — ${b.author} (${b.isbn})`;
+        return li;
+      }));
+      count.textContent = books.length;
+    }
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      error.textContent = '';
+      const data = Object.fromEntries(new FormData(form));
+      const response = await fetch('/api/books', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...data, priceTry: Number(data.priceTry), publishedYear: Number(data.publishedYear) })
+      });
+
+      if (response.status === 409) {
+        error.textContent = await response.json();
+        return;
+      }
+      if (!response.ok) {
+        error.textContent = 'Kitap eklenemedi.';
+        return;
+      }
+
+      form.reset();
+      await loadBooks();
+    });
+
+    loadBooks();
+  </script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 namespace M06.BestPractices.Legacy;
 
 /// <summary>
-/// KONU 07 — "Legacy kodu güvenle test altına almak" (BAŞLANGIÇ NOKTASI)
+/// KONU 08 — "Legacy kodu güvenle test altına almak" (BAŞLANGIÇ NOKTASI)
 ///
 /// Bu sınıf tipik bir "eski kod"tur:
 ///   • static, DEĞİŞEBİLİR durum (_runCount) → testler birbirini etkiler,

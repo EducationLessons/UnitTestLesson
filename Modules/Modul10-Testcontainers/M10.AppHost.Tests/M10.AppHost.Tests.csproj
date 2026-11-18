@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\M10.AppHost\M10.AppHost.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- KONU 07 — AppHost'u test içinden başlatır (Docker gerekir) -->
+    <PackageReference Include="Aspire.Hosting.Testing" />
+    <PackageReference Include="FluentAssertions" />
+  </ItemGroup>
+
+</Project>

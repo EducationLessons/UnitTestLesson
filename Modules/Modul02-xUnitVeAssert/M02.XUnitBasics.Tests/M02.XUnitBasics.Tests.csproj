@@ -7,6 +7,13 @@
   <ItemGroup>
     <!-- Akıcı (fluent) assert sözdizimi örnekleri için. -->
     <PackageReference Include="FluentAssertions" />
+    <!-- Gerçek snapshot kütüphanesi (Konu 10). El yapımı hâli SnapshotTests.cs'te. -->
+    <PackageReference Include="Verify.Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Verify.Xunit, Verify(...) metodunu global using ile kullanmak için. -->
+    <Using Include="VerifyXunit.Verifier" Static="true" />
   </ItemGroup>
 
   <ItemGroup>

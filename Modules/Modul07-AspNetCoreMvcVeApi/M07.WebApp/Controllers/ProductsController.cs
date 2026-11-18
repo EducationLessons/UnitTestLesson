@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace M07.WebApp.Controllers;
 
 /// <summary>
-/// KONU 01–04 — MVC controller.
+/// KONU 01–04 — MVC controller (Index, Details, Create, Edit, Delete).
 ///
 /// Controller'ın SORUMLULUĞU HTTP'dir:
 ///   • isteği modele bağla,
@@ -75,6 +75,69 @@ public sealed class ProductsController(IProductRepository repository) : Controll
         TempData["Success"] = $"'{created.Name}' eklendi.";
 
         return RedirectToAction(nameof(Details), new { id = created.Id });
+    }
+
+    /// <summary>Düzenleme formu → ürün yoksa NotFound, varsa mevcut değerlerle dolu form.</summary>
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
+    {
+        var product = await repository.GetAsync(id, cancellationToken);
+
+        if (product is null)
+        {
+            return NotFound();
+        }
+
+        return View(new UpdateProductRequest
+        {
+            Name = product.Name,
+            Price = product.Price,
+            Stock = product.Stock,
+        });
+    }
+
+    /// <summary>
+    /// Düzenleme POST'u.
+    /// Dört senaryo: geçersiz model, kaynak yok, iş kuralı ihlali, başarı.
+    /// Create'ten farkı: iş kuralı MEVCUT fiyata göre değerlendirilir (%50 zam sınırı).
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, UpdateProductRequest request, CancellationToken cancellationToken)
+    {
+        // 1) Model doğrulama hatası → formu GİRİLEN VERİYLE geri göster.
+        if (!ModelState.IsValid)
+        {
+            return View(request);
+        }
+
+        // 2) Kaynak yok → NotFound.
+        var product = await repository.GetAsync(id, cancellationToken);
+
+        if (product is null)
+        {
+            return NotFound();
+        }
+
+        // 3) İş kuralı ihlali → hatayı ModelState'e ekle ve formu geri göster.
+        if (!PricingRules.CanChangePrice(product.Price, request.Price, out var reason))
+        {
+            ModelState.AddModelError(nameof(request.Price), reason!);
+            return View(request);
+        }
+
+        // Okuma ile yazma arasında ürün silinmiş olabilir (eşzamanlılık) → yine NotFound.
+        var updated = await repository.UpdateAsync(id, request.Name, request.Price, request.Stock, cancellationToken);
+
+        if (!updated)
+        {
+            return NotFound();
+        }
+
+        // 4) Başarı → TempData + PRG deseni.
+        TempData["Success"] = $"'{request.Name}' güncellendi.";
+
+        return RedirectToAction(nameof(Details), new { id });
     }
 
     /// <summary>Silme → başarıda listeye yönlendir, yoksa NotFound.</summary>

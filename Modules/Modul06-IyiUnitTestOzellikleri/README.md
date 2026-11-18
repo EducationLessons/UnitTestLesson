@@ -1,7 +1,7 @@
 # Modül 06 — İyi Bir Unit Testin Özellikleri
 
 **Projeler:** `M06.BestPractices` · `M06.BestPractices.Tests`
-**Test sayısı:** 32
+**Test sayısı:** 43
 
 ```bash
 dotnet test Modules/Modul06-IyiUnitTestOzellikleri/M06.BestPractices.Tests
@@ -14,9 +14,10 @@ dotnet test Modules/Modul06-IyiUnitTestOzellikleri/M06.BestPractices.Tests
 | 01–02 · Dört nitelik ve denge | `FourQualitiesTests.cs` |
 | 03 · Kırılgan ve mantık yüklü testler | `BrittleAndLogicHeavyTests.cs` |
 | 04 · Sıra bağımlılığını ortadan kaldır | `OrderIndependenceTests.cs` |
-| 05 · Kapsam yanıltabilir | `CoverageAndMutationTests.cs` |
-| 06 · Mutasyon testi | aynı dosya + aşağıdaki Stryker bölümü |
-| 07 · Legacy kodu test altına al | `CharacterizationTests.cs` + `Legacy/LegacyReportGenerator.cs` |
+| 05 · Kararsız (flaky) testleri teşhis et | `FlakyTestDiagnosisTests.cs` + `Flaky/FlakyProneCode.cs` |
+| 06 · Kapsam yanıltabilir | `CoverageAndMutationTests.cs` |
+| 07 · Mutasyon testi | aynı dosya + aşağıdaki Stryker bölümü |
+| 08 · Legacy kodu test altına al | `CharacterizationTests.cs` + `Legacy/LegacyReportGenerator.cs` |
 
 ## Dört nitelik (Khorikov çerçevesi)
 
@@ -28,6 +29,39 @@ dotnet test Modules/Modul06-IyiUnitTestOzellikleri/M06.BestPractices.Tests
 | Bakım kolaylığı | Okuma ve değiştirme maliyeti |
 
 Hiçbir test dördünü birden maksimize edemez. **Portföy** dengelenir, tek test değil.
+
+## Kararsız (flaky) testler
+
+`FlakyTestDiagnosisTests` içinde **gerçekten kararsız test yoktur**. Her kök neden için:
+
+- `BAD_...` testi, kararsızlığın sebebini **deterministik olarak kanıtlar**
+  (aynı an iki saat diliminde iki farklı gün; aynı sayı iki kültürde iki farklı metin;
+  işten kısa sabit bekleme işi bitmemiş bırakır).
+- `GOOD_...` testi, kök nedeni ortadan kaldıran kararlı sürümdür.
+
+| Kök neden | Kararsız sürüm | Kararlı sürüm |
+|---|---|---|
+| Zaman / saat dilimi | `DateTime.Now` | `TimeProvider` + `FakeTimeProvider` |
+| Kültür | `ToString("N2")` | `ToString("N2", culture)` |
+| Rastgele veri | `new Random()` | `new Random(seed)` — seed'i loglayın |
+| Sabit bekleme | `await Task.Delay(100)` | gözlemlenebilir koşul + `WaitAsync(timeout)` |
+| Paylaşılan durum | `static` değişebilir alan | test başına taze durum (bkz. KONU 04) |
+
+### Karantina — Skip değil, görünür ayırma
+
+Düzeltilemeyen kararsız test silinmez, sessizce `Skip` edilmez. Takip edilen issue
+numarasıyla işaretlenir ve ana CI hattından filtreyle çıkarılır:
+
+```bash
+# Ana hat: karantinadakiler hariç
+dotnet test Modules/Modul06-IyiUnitTestOzellikleri/M06.BestPractices.Tests --filter "Karantina!=ISSUE-123"
+
+# Ayrı karantina işi: sadece karantinadakiler
+dotnet test Modules/Modul06-IyiUnitTestOzellikleri/M06.BestPractices.Tests --filter "Karantina=ISSUE-123"
+```
+
+> Otomatik **retry** ("CI'da 3 kez dene") belirtiyi raporlar, çözmez: üretimdeki
+> gerçek bir yarış durumunu da yeşile boyar.
 
 ## Modülün belkemiği: aynı kapsam, farklı koruma
 
@@ -79,3 +113,5 @@ dotnet stryker
 2. `BrittleAndLogicHeavyTests.BAD_LogicHeavyTest_...` testi bugün geçiyor.
    Hangi durumda **hatalı kodu da geçirirdi**?
 3. Karakterizasyon testi ile normal bir unit test arasındaki amaç farkı ne?
+4. CI'da haftada bir kırılan bir test için ilk üç adımınız ne olur?
+   "Retry ekleyelim" neden kabul edilebilir bir cevap değil?

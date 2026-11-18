@@ -16,7 +16,7 @@ public sealed class InMemoryReportSequence : IReportSequence
 }
 
 /// <summary>
-/// KONU 07 — Legacy koddan refactor edilmiş hâli.
+/// KONU 08 — Legacy koddan refactor edilmiş hâli.
 ///
 /// Değişenler:
 ///   ✅ zaman TimeProvider ile enjekte edildi,

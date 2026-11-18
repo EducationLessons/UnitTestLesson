@@ -15,6 +15,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 {
     public DbSet<Book> Books => Set<Book>();
 
+    public DbSet<BookReservation> Reservations => Set<BookReservation>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Book>(entity =>
@@ -30,6 +32,17 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
             // SQLite decimal'i doğrudan desteklemez; dönüştürücü ile netleştiriyoruz.
             entity.Property(x => x.PriceTry).HasConversion<double>();
+        });
+
+        modelBuilder.Entity<BookReservation>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.CustomerEmail).IsRequired().HasMaxLength(200);
+
+            // SQLite DateTimeOffset karşılaştırmasını (<=) sorguya çeviremez;
+            // UTC tick sayısı olarak saklayınca karşılaştırma veritabanında yapılır.
+            entity.Property(x => x.ExpiresAtUtc)
+                .HasConversion(v => v.UtcTicks, v => new DateTimeOffset(v, TimeSpan.Zero));
         });
     }
 }

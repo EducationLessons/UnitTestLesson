@@ -4,4 +4,10 @@
     <ProjectReference Include="..\M03.DataDriven\M03.DataDriven.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Property-based test kütüphaneleri (Konu 10). Önce el yapımı hâli, sonra bunlar. -->
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="CsCheck" />
+  </ItemGroup>
+
 </Project>

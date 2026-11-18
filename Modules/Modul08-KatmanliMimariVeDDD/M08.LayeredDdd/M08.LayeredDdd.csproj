@@ -12,4 +12,10 @@
     -->
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Yalnızca Application/ApplicationServiceRegistration kullanır (IServiceCollection).
+         CQRS altyapısı elle yazılmıştır; MediatR bilinçli olarak YOK (13.x+ ticari lisanslı). -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+
 </Project>

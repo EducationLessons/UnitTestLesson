@@ -1,7 +1,7 @@
 # Modül 07 — ASP.NET Core MVC ve API Testleri
 
 **Projeler:** `M07.WebApp` · `M07.WebApp.Tests`
-**Test sayısı:** 47
+**Test sayısı:** 53
 
 ```bash
 dotnet test Modules/Modul07-AspNetCoreMvcVeApi/M07.WebApp.Tests
@@ -12,7 +12,7 @@ dotnet test Modules/Modul07-AspNetCoreMvcVeApi/M07.WebApp.Tests
 | Slayt konusu | Dosya |
 |---|---|
 | 01 · MVC testlerini sorumluluğa göre yapılandır | `Controllers/ProductsController.cs` (ince controller) |
-| 02 · Aksiyonları senaryoya göre test et | `MvcControllerTests.cs` |
+| 02 · Aksiyonları senaryoya göre test et | `MvcControllerTests.cs` — Index, Details, Create, **Edit**, Delete |
 | 03 · ActionResult sözleşmesi | `MvcControllerTests.cs` (ViewResult / RedirectToAction / NotFound) |
 | 04 · ModelState ve doğrulama dalları | `ModelStateTests.cs` |
 | 05 · FluentValidation doğrulayıcıları | `ValidatorTests.cs` |
@@ -21,6 +21,18 @@ dotnet test Modules/Modul07-AspNetCoreMvcVeApi/M07.WebApp.Tests
 | 08 · TempData ve ClaimsPrincipal | `TestContextFactory.cs`, `ClaimsPrincipalTests.cs` |
 | 09 · İş kurallarını web'in altında test et | `BusinessRuleTests.cs` + `Domain/PricingRules.cs` |
 | 10 · TDD döngüsü | `TddWalkthroughTests.cs` + `Domain/StockBadge.cs` |
+
+## Edit: slayttaki dört yol tek aksiyonda
+
+| Yol | Test | Beklenen sonuç |
+|---|---|---|
+| Başarı | `Edit_WhenSuccessful_UpdatesAndRedirectsToDetailsWithMessage` | `RedirectToAction(Details, id)` + `TempData["Success"]` |
+| Kaynak yok | `Edit_WhenProductIsMissing_ReturnsNotFound_AndDoesNotUpdate` | `NotFound`, `UpdateAsync` hiç çağrılmaz |
+| Geçersiz girdi | `Edit_WhenModelStateIsInvalid_ReturnsSameViewWithSubmittedModel` | Aynı `View`, **aynı** model nesnesi |
+| İş kuralı ihlali | `Edit_WhenPriceIncreaseExceedsLimit_ReturnsViewWithPriceError` | `View` + `Price` alanında "%50'den fazla zam" hatası |
+
+Bonus: `Edit_WhenProductIsDeletedBeforeSave_ReturnsNotFound` — okuma ile yazma arasında
+ürün silinirse (eşzamanlılık) yine `NotFound`.
 
 ## Katman sorumlulukları
 

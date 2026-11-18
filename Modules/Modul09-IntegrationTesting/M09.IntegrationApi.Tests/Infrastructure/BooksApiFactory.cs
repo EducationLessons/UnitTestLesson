@@ -10,6 +10,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Time.Testing;
 using WireMock.Server;
 
 namespace M09.IntegrationApi.Tests.Infrastructure;
@@ -22,7 +23,8 @@ namespace M09.IntegrationApi.Tests.Infrastructure;
 ///   • GERÇEK Program.cs başlangıç yolunu çalıştırır (DI kayıtları, middleware, routing),
 ///   • veritabanını SQLite in-memory ile değiştirir,
 ///   • dış kur servisini WireMock.Net'e yönlendirir,
-///   • test kimlik doğrulama şemasını ekler.
+///   • test kimlik doğrulama şemasını ekler,
+///   • gerçek saati FakeTimeProvider ile değiştirir (KONU 08: arka plan servisi).
 ///
 /// ÜRETİM KODU HİÇ DEĞİŞMEZ — tüm değişiklik test tarafındadır.
 ///
@@ -36,6 +38,12 @@ public sealed class BooksApiFactory : WebApplicationFactory<Program>, IAsyncLife
 
     /// <summary>Dış kur servisini taklit eden GERÇEK bir HTTP sunucusu.</summary>
     public WireMockServer CurrencyServer { get; private set; } = null!;
+
+    /// <summary>
+    /// Host'un kullandığı saat. Test "Advance" demedikçe zaman ilerlemez;
+    /// bu yüzden arka plan servisi diğer testlerin arasında kendiliğinden çalışmaz.
+    /// </summary>
+    public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 3, 14, 9, 0, 0, TimeSpan.Zero));
 
     public Task InitializeAsync()
     {
@@ -79,6 +87,10 @@ public sealed class BooksApiFactory : WebApplicationFactory<Program>, IAsyncLife
 
             services.AddDbContext<AppDbContext>(options => options.UseSqlite(_connection));
 
+            // --- Saati değiştir (KONU 08) -----------------------------------
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(Clock);
+
             // --- Kimlik doğrulamayı değiştir -------------------------------
             services
                 .AddAuthentication(TestAuthHandler.SchemeName)
@@ -103,6 +115,7 @@ public sealed class BooksApiFactory : WebApplicationFactory<Program>, IAsyncLife
     public async Task ResetDatabaseAsync()
     {
         await using var db = CreateDbContext();
+        await db.Reservations.ExecuteDeleteAsync();
         await db.Books.ExecuteDeleteAsync();
     }
 

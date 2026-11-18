@@ -132,6 +132,141 @@ public class MvcControllerTests
         result.Should().BeOfType<NotFoundResult>();
     }
 
+    // ------------------------------------------------------------------
+    // EDIT — slayttaki dört yolun hepsi: başarı, kaynak yok, geçersiz girdi,
+    // iş kuralı ihlali. Hepsi aynı aksiyon, farklı SÖZLEŞME.
+    // ------------------------------------------------------------------
+
+    [Fact]
+    public async Task Edit_Get_WhenProductExists_ReturnsFormFilledWithCurrentValues()
+    {
+        var repository = RepositoryWith(new Product(3, "Kulaklık", 400m, 8));
+        var sut = new ProductsController(repository.Object);
+
+        var result = await sut.Edit(3, CancellationToken.None);
+
+        var form = result.Should().BeOfType<ViewResult>()
+            .Which.Model.Should().BeOfType<UpdateProductRequest>().Subject;
+
+        form.Name.Should().Be("Kulaklık");
+        form.Price.Should().Be(400m);
+        form.Stock.Should().Be(8);
+    }
+
+    [Fact]
+    public async Task Edit_WhenSuccessful_UpdatesAndRedirectsToDetailsWithMessage()
+    {
+        // Arrange
+        var repository = RepositoryWith(new Product(3, "Kulaklık", 400m, 8));
+        repository
+            .Setup(x => x.UpdateAsync(3, "Kablosuz Kulaklık", 500m, 6, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+
+        var sut = new ProductsController(repository.Object)
+        {
+            TempData = TestContextFactory.CreateTempData(),
+        };
+
+        var request = new UpdateProductRequest { Name = "Kablosuz Kulaklık", Price = 500m, Stock = 6 };
+
+        // Act
+        var result = await sut.Edit(3, request, CancellationToken.None);
+
+        // Assert — yönlendirme + rota değeri + tek seferlik mesaj
+        var redirect = result.Should().BeOfType<RedirectToActionResult>().Subject;
+        redirect.ActionName.Should().Be(nameof(ProductsController.Details));
+        redirect.RouteValues!["id"].Should().Be(3);
+
+        sut.TempData["Success"].Should().Be("'Kablosuz Kulaklık' güncellendi.");
+    }
+
+    [Fact]
+    public async Task Edit_WhenProductIsMissing_ReturnsNotFound_AndDoesNotUpdate()
+    {
+        var repository = new Mock<IProductRepository>();
+        repository
+            .Setup(x => x.GetAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Product?)null);
+
+        var sut = new ProductsController(repository.Object);
+
+        var request = new UpdateProductRequest { Name = "Hayalet", Price = 100m, Stock = 1 };
+
+        var result = await sut.Edit(999, request, CancellationToken.None);
+
+        result.Should().BeOfType<NotFoundResult>();
+
+        // Var olmayan kaynak için yazma denemesi YAPILMAMALI.
+        repository.Verify(
+            x => x.UpdateAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<decimal>(), It.IsAny<int>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task Edit_WhenModelStateIsInvalid_ReturnsSameViewWithSubmittedModel()
+    {
+        // Unit testte model binding çalışmaz → hatayı ELLE ekleriz (bkz. ModelStateTests).
+        var repository = RepositoryWith(new Product(3, "Kulaklık", 400m, 8));
+        var sut = new ProductsController(repository.Object);
+        sut.ModelState.AddModelError(nameof(UpdateProductRequest.Name), "Ürün adı zorunludur.");
+
+        var request = new UpdateProductRequest { Name = "", Price = 450m, Stock = 8 };
+
+        var result = await sut.Edit(3, request, CancellationToken.None);
+
+        // Kullanıcı girdiği veriyi kaybetmemeli: AYNI nesne geri döner.
+        result.Should().BeOfType<ViewResult>()
+            .Which.Model.Should().BeSameAs(request);
+
+        repository.Verify(
+            x => x.UpdateAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<decimal>(), It.IsAny<int>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task Edit_WhenPriceIncreaseExceedsLimit_ReturnsViewWithPriceError()
+    {
+        // İş kuralı: tek seferde %50'den fazla zam yapılamaz (400 → 601 = %50,25).
+        var repository = RepositoryWith(new Product(3, "Kulaklık", 400m, 8));
+        var sut = new ProductsController(repository.Object);
+
+        var request = new UpdateProductRequest { Name = "Kulaklık", Price = 601m, Stock = 8 };
+
+        var result = await sut.Edit(3, request, CancellationToken.None);
+
+        result.Should().BeOfType<ViewResult>()
+            .Which.Model.Should().BeSameAs(request);
+
+        sut.ModelState[nameof(UpdateProductRequest.Price)]!.Errors
+            .Should().ContainSingle()
+            .Which.ErrorMessage.Should().Be("Tek seferde %50'den fazla zam yapılamaz.");
+
+        repository.Verify(
+            x => x.UpdateAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<decimal>(), It.IsAny<int>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task Edit_WhenProductIsDeletedBeforeSave_ReturnsNotFound()
+    {
+        // Eşzamanlılık: okuma anında ürün var, yazma anında yok.
+        var repository = RepositoryWith(new Product(3, "Kulaklık", 400m, 8));
+        repository
+            .Setup(x => x.UpdateAsync(3, It.IsAny<string>(), It.IsAny<decimal>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
+
+        var sut = new ProductsController(repository.Object)
+        {
+            TempData = TestContextFactory.CreateTempData(),
+        };
+
+        var request = new UpdateProductRequest { Name = "Kulaklık", Price = 450m, Stock = 8 };
+
+        var result = await sut.Edit(3, request, CancellationToken.None);
+
+        result.Should().BeOfType<NotFoundResult>();
+    }
+
     [Fact]
     public void Create_Get_ReturnsEmptyForm()
     {

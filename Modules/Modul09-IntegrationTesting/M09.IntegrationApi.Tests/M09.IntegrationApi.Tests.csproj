@@ -16,6 +16,8 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
     <!-- KONU 07: programlanabilir HTTP sınırı -->
     <PackageReference Include="WireMock.Net" />
+    <!-- KONU 08: arka plan servisinde zamanı test sürer -->
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="FluentAssertions" />
   </ItemGroup>
 

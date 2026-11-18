@@ -1,7 +1,7 @@
 # Modül 03 — Theory ve Veri Odaklı Testler
 
 **Projeler:** `M03.DataDriven` · `M03.DataDriven.Tests`
-**Test sayısı:** 57 (56 geçer + 1 kasıtlı `Skip`)
+**Test sayısı:** 62 (61 geçer + 1 kasıtlı `Skip`)
 
 ```bash
 dotnet test Modules/Modul03-TheoryVeVeriOdakliTestler/M03.DataDriven.Tests
@@ -20,7 +20,7 @@ dotnet test Modules/Modul03-TheoryVeVeriOdakliTestler/M03.DataDriven.Tests
 | 07 · Collection fixture | `CollectionFixtureTests.cs` |
 | 08 · Paralellik ve izolasyon | `ParallelIsolationTests.cs` |
 | 09 · Asenkron testler | `AsyncTestTests.cs` |
-| 10 · Property-based test | `PropertyBasedTests.cs` |
+| 10 · Property-based test | Önce mekanizma: `PropertyBasedTests.cs` — sonra kütüphane: `FsCheckPropertyTests.cs`, `CsCheckPropertyTests.cs` |
 
 ## Öne çıkan anlar
 
@@ -43,6 +43,20 @@ dotnet test Modules/Modul03-TheoryVeVeriOdakliTestler/M03.DataDriven.Tests
 **Property-based test.** `PropertyBasedTests.ToRomanThenParse_IsRoundTripForEveryValidNumber`
 1..3999 aralığının tamamını tarıyor. Rastgelelik kullanan diğer testlerde **tohum sabit**
 (`Seed = 20260314`) — aksi halde kırılan testi bir daha üretemezsiniz.
+
+Aynı değişmezler gerçek kütüphanelerle de yazıldı:
+
+| Dosya | Kütüphane | Gösterdiği |
+|---|---|---|
+| `FsCheckPropertyTests.cs` | `FsCheck.Xunit` | `[Property(MaxTest = 500)]` + `Prop.ForAll(Gen.Choose(1, 3999)...)` |
+| `FsCheckPropertyTests.WrongProperty_IsShrunkToMinimalCounterexample` | `FsCheck` | Kasıtlı yanlış özellik (`n < 100`); FsCheck karşı örneği **tam olarak 100**'e küçültür (shrinking) |
+| `CsCheckPropertyTests.cs` | `CsCheck` | Framework bağımsız `Gen.Int[1, 3999].Sample(...)`, iki üreticiyi `Gen.Select` ile birleştirme |
+
+Tekrarlanabilirlik: başarısız koşuda FsCheck `Replay` değeri, CsCheck `seed` değeri yazdırır;
+o değeri teste verince aynı senaryo birebir tekrar eder.
+
+> Tuzak: FsCheck'te `Gen.Choose(...).ToArbitrary()` **küçültücü içermez**. Shrinking istiyorsanız
+> `Arb.From(gen, shrinker)` ile küçültücüyü açıkça verin (testte örneği var).
 
 ## Kategoriye göre çalıştırma
 

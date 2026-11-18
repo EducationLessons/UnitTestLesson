@@ -1,11 +1,16 @@
 using M08.LayeredDdd.Application.Ports;
 using M08.LayeredDdd.Domain.Entities;
+using M08.LayeredDdd.Application.Cqrs;
 using M08.LayeredDdd.Domain.ValueObjects;
 
 namespace M08.LayeredDdd.Application.UseCases;
 
-/// <summary>Sipariş verme komutu (CQRS: Command).</summary>
-public sealed record PlaceOrderCommand(OrderId OrderId, CustomerId CustomerId, IReadOnlyList<PlaceOrderLine> Lines);
+/// <summary>
+/// Sipariş verme komutu (CQRS: Command).
+/// <see cref="ICommand{TResult}"/> sayesinde <see cref="ICommandDispatcher"/> üzerinden de gönderilebilir.
+/// </summary>
+public sealed record PlaceOrderCommand(OrderId OrderId, CustomerId CustomerId, IReadOnlyList<PlaceOrderLine> Lines)
+    : ICommand<PlaceOrderResult>;
 
 /// <summary>Komut içindeki satır.</summary>
 public sealed record PlaceOrderLine(string Sku, int Quantity, decimal UnitPrice);
@@ -30,14 +35,14 @@ public sealed record PlaceOrderResult(bool IsSuccessful, OrderId? OrderId, decim
 ///   • olayları yayınla,
 ///   • sonucu döndür.
 ///
-/// Test ederken handler'ı DOĞRUDAN new'leriz. MediatR pipeline'ı (behavior, kayıt,
-/// serileştirme) ayrı bir ENTEGRASYON testinin konusudur.
+/// Test ederken handler'ı DOĞRUDAN new'leriz. Pipeline (behavior, kayıt,
+/// serileştirme) ayrı bir ENTEGRASYON testinin konusudur — bkz. Application/Cqrs.
 /// </summary>
 public sealed class PlaceOrderHandler(
     IOrderRepository orderRepository,
     ICustomerDirectory customerDirectory,
     IDomainEventPublisher eventPublisher,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider) : ICommandHandler<PlaceOrderCommand, PlaceOrderResult>
 {
     /// <summary>Sadık müşteriler bu limite kadar sipariş verebilir.</summary>
     public static readonly decimal LoyalCustomerLimit = 500_000m;
