@@ -106,7 +106,10 @@ karşılığında bir test vardır — hem **reddedildiğini** hem de reddedildi
 9. Adı `Handler` ile biten sınıflar `Application/UseCases` içinde
 
 Deneyin: `Domain/Entities/Order.cs`'e `using M08.LayeredDdd.Infrastructure;` ekleyin
-ve testi çalıştırın — mimari ihlali **derleme sonrası anında** yakalanır.
+ve `Order` sınıfına bu katmandan bir tip kullanan alan koyun (örn.
+`private InMemoryOrderRepository? _repository;`), sonra testi çalıştırın — mimari ihlali
+**derleme sonrası anında** yakalanır. Yalnızca `using` eklemek yetmez: NetArchTest
+derlenmiş kodu okur ve kullanılmayan bir `using` derlenmiş koda hiç girmez.
 
 ## Sınıfta sorulacak sorular
 

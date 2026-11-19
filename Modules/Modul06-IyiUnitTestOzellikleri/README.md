@@ -103,7 +103,8 @@ dotnet stryker
 50 paralel çağrıyla kanıtlıyor.
 
 > **Kültür notu:** `ReportGenerator` biçimlendirmeyi `CultureInfo.GetCultureInfo("tr-TR")`
-> ile yapıyor. `ToUpperInvariant()` Türkçe `ı` harfini `I` yapmaz — bu, testin
+> ile yapıyor. `ToUpperInvariant()` Türkçe `ı` harfini `I` yapmaz; `i` harfini de
+> `İ` değil `I` yapar — bu, testin
 > geliştiricinin makinesinde geçip CI'da kırılmasının klasik sebebidir.
 
 ## Sınıfta sorulacak sorular

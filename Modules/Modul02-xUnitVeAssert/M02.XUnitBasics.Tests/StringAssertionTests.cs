@@ -51,7 +51,9 @@ public class StringAssertionTests
 
         Assert.Contains("KLAVYE", actual, StringComparison.OrdinalIgnoreCase);
 
-        // Türkçe 'I' tuzağı: kültüre duyarlı karşılaştırma farklı sonuç verebilir.
+        // Türkçe 'I' tuzağı: Ordinal kurallar noktasız 'ı'yı 'I' ile eşlemez
+        // ("ISIK" ile "ısık" da eşit değildir); tr-TR kültürü ise eşler.
+        // Not: bu örnekte 'ş' ile 'S' de eşleşmez.
         // Bu yüzden teknik metinlerde (slug, kod, id) Ordinal tercih edilir.
         Assert.False(string.Equals("ISIK", "ışık", StringComparison.OrdinalIgnoreCase));
     }

@@ -14,7 +14,7 @@ dotnet test Modules/Modul02-xUnitVeAssert/M02.XUnitBasics.Tests
 | 01 · Test projesi oluşturma | `.csproj` dosyaları + kök `Directory.Build.props` |
 | 02 · Arrange–Act–Assert | `FirstTestTests.cs` |
 | 03 · xUnit yaşam döngüsü | `LifecycleTests.cs` (constructor, `IDisposable`, `IAsyncLifetime`) |
-| 04 · Testleri niyete göre adlandır | Tüm test isimleri `Metot_Senaryo_BeklenenSonuc` deseninde |
+| 04 · Testleri niyete göre adlandır | Davranış testleri `Metot_Senaryo_BeklenenSonuc` deseninde (örn. `Create_WithBlankInput_Throws`); assert kataloğu ve yaşam döngüsü testleri iki parçalı `Konu_NeGösterir` biçiminde (örn. `Equal_ComparesValues`) |
 | 05 · Temel assert'ler | `CoreAssertionTests.cs` |
 | 06 · Metin assert'leri | `StringAssertionTests.cs` |
 | 07 · Aralık ve tip assert'leri | `RangeAndTypeAssertionTests.cs` |
@@ -33,6 +33,8 @@ ikincisi test kırıldığında listede kaç eleman olduğunu da söyler.
 
 **Türkçe metin tuzağı.** `StringAssertionTests.Compare_WithExplicitStringComparison`
 testi `"ISIK"` ile `"ışık"`ın `OrdinalIgnoreCase`'de eşit **olmadığını** gösteriyor.
+Ordinal kurallar noktasız `ı`'yı `I` ile eşlemez (`"ISIK"` ile `"ısık"` da eşit değildir);
+örnekteki `ş` ile `S` de zaten eşleşmez.
 `InvoiceRenderer` de `string.Create(culture, ...)` kullanıyor — aksi halde snapshot testi
 başka kültüre sahip bir makinede kırılırdı.
 

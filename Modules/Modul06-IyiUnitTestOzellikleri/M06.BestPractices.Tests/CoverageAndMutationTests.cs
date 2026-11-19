@@ -39,7 +39,7 @@ public class CoverageAndMutationTests
 
     [Theory]
     // ✅ Aynı satırlar, ama her biri için BEKLENEN SONUÇ yazılı.
-    //    Üretim kodundaki >= işareti > yapılırsa 100.00 satırı kırılır → mutant ölür.
+    //    Üretim kodundaki < işareti <= yapılırsa 100.00 satırı kırılır → mutant ölür.
     [InlineData(99.99, MemberTier.Standard, false, 0)]
     [InlineData(100.00, MemberTier.Standard, false, 10)]
     //    Silver çarpanı 1.25 → 1.20 yapılırsa bu satır kırılır → mutant ölür.

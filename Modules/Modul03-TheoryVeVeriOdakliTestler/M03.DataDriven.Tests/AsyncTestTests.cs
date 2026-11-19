@@ -3,7 +3,10 @@ namespace M03.DataDriven.Tests;
 /// <summary>
 /// KONU 09 — "Asenkron testler await edilmelidir"
 ///
-///   ❌ async void  → xUnit testi bitti sanır; istisnalar KAYBOLUR, test hep geçer.
+///   ❌ async void  → çağıran tarafın bekleyebileceği bir Task yoktur. xUnit 2 bunu
+///                    özel bir SynchronizationContext ile telafi eder; xUnit v3 ise
+///                    async void testleri hiç kabul etmez. Bunu desteklemeyen
+///                    araçlarda istisna kaybolabilir ve test yanlışlıkla geçebilir.
 ///   ✅ async Task  → xUnit tamamlanmayı bekler.
 ///
 /// Ayrıca zaman, iptal (cancellation) ve eşzamanlılık AÇIKÇA kontrol edilmelidir;

@@ -149,6 +149,12 @@ public static class BookEndpoints
             // Dış servis çöktüğünde 502 dönmek bir SÖZLEŞMEDİR ve test edilmelidir.
             return TypedResults.Problem("Kur servisine ulaşılamıyor.", statusCode: 502);
         }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            // HttpClient zaman aşımı HttpRequestException DEĞİL, TaskCanceledException fırlatır.
+            // İstemci isteği iptal etmediyse bu bir dış servis hatasıdır → yine 502.
+            return TypedResults.Problem("Kur servisi zamanında yanıt vermedi.", statusCode: 502);
+        }
     }
 
     private static async Task<Results<NoContent, NotFound>> DeleteAsync(

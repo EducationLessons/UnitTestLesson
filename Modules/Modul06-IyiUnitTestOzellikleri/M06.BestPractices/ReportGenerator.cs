@@ -31,6 +31,7 @@ public sealed class ReportGenerator(TimeProvider timeProvider, IReportSequence s
     /// Rapor kültürü AÇIKÇA belirlenir.
     ///
     /// NEDEN? ToUpperInvariant() Türkçe 'ı' harfini 'I' yapmaz; tr-TR kültürü yapar.
+    /// 'i' harfi de farklıdır: ToUpperInvariant() 'I', tr-TR kültürü 'İ' verir.
     /// Aynı şekilde ondalık ayıracı da kültüre göre "," veya "." olur.
     /// Kültürü sabitlemezseniz test SİZİN makinenizde geçer, CI'da kırılır —
     /// klasik bir "flaky test" kaynağıdır.
