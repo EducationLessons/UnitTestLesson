@@ -11,13 +11,13 @@ dotnet test Modules/Modul06-IyiUnitTestOzellikleri/M06.BestPractices.Tests
 
 | Slayt konusu | Dosya |
 |---|---|
-| 01–02 · Dört nitelik ve denge | `FourQualitiesTests.cs` |
-| 03 · Kırılgan ve mantık yüklü testler | `BrittleAndLogicHeavyTests.cs` |
-| 04 · Sıra bağımlılığını ortadan kaldır | `OrderIndependenceTests.cs` |
-| 05 · Kararsız (flaky) testleri teşhis et | `FlakyTestDiagnosisTests.cs` + `Flaky/FlakyProneCode.cs` |
-| 06 · Kapsam yanıltabilir | `CoverageAndMutationTests.cs` |
+| 01–02 · Dört nitelik ve denge | `01-FourQualitiesTests.cs` |
+| 03 · Kırılgan ve mantık yüklü testler | `02-BrittleAndLogicHeavyTests.cs` |
+| 04 · Sıra bağımlılığını ortadan kaldır | `03-OrderIndependenceTests.cs` |
+| 05 · Kararsız (flaky) testleri teşhis et | `04-FlakyTestDiagnosisTests.cs` + `Flaky/03-FlakyProneCode.cs` |
+| 06 · Kapsam yanıltabilir | `05-CoverageAndMutationTests.cs` |
 | 07 · Mutasyon testi | aynı dosya + aşağıdaki Stryker bölümü |
-| 08 · Legacy kodu test altına al | `CharacterizationTests.cs` + `Legacy/LegacyReportGenerator.cs` |
+| 08 · Legacy kodu test altına al | `06-CharacterizationTests.cs` + `Legacy/04-LegacyReportGenerator.cs` |
 
 ## Dört nitelik (Khorikov çerçevesi)
 

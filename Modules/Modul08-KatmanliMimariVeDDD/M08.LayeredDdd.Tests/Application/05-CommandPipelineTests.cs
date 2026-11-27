@@ -41,7 +41,7 @@ public class CommandPipelineTests
 
         // Kullanıcıya TÜM hataları birden söylemek, tek tek düzelttirmekten iyidir.
         errors.Should().BeEquivalentTo(
-            "Satır 2: SKU zorunludur.",
+            "Satır 2: Ürün kodu zorunludur.",
             "Satır 2: adet pozitif olmalıdır.",
             "Satır 2: birim fiyat pozitif olmalıdır.");
     }

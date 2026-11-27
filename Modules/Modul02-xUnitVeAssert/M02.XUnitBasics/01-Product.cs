@@ -1,9 +1,9 @@
 namespace M02.XUnitBasics;
 
 /// <summary>Basit bir ürün modeli. Assert örneklerinde kullanılır.</summary>
-public sealed class Product(string sku, string name, decimal price, int stock)
+public sealed class Product(string productCode, string name, decimal price, int stock)
 {
-    public string Sku { get; } = sku;
+    public string ProductCode { get; } = productCode;
     public string Name { get; } = name;
     public decimal Price { get; private set; } = price;
     public int Stock { get; private set; } = stock;

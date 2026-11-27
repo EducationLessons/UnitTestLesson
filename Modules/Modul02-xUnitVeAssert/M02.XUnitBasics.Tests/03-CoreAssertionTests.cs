@@ -65,7 +65,7 @@ public class CoreAssertionTests
         catalog.Add(mouse);
 
         Assert.Contains(mouse, catalog.All);
-        Assert.DoesNotContain(catalog.All, p => p.Sku == "YOK-01");
+        Assert.DoesNotContain(catalog.All, p => p.ProductCode == "YOK-01");
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public class CoreAssertionTests
 
         // Single hem "tek eleman var" der hem de o elemanı döndürür.
         var only = Assert.Single(catalog.InStock());
-        Assert.Equal("MOUSE-01", only.Sku);
+        Assert.Equal("MOUSE-01", only.ProductCode);
     }
 
     [Fact]
@@ -104,9 +104,9 @@ public class CoreAssertionTests
     [Fact]
     public void Equivalent_ComparesObjectGraphsStructurally()
     {
-        var actual = new { Sku = "A-1", Tags = new[] { "yeni", "indirimli" } };
+        var actual = new { ProductCode = "A-1", Tags = new[] { "yeni", "indirimli" } };
 
         // Equivalent: aynı yapıya sahip mi? (referans değil, içerik karşılaştırması)
-        Assert.Equivalent(new { Sku = "A-1", Tags = new[] { "yeni", "indirimli" } }, actual);
+        Assert.Equivalent(new { ProductCode = "A-1", Tags = new[] { "yeni", "indirimli" } }, actual);
     }
 }

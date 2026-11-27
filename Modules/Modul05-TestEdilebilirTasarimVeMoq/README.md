@@ -11,18 +11,18 @@ dotnet test Modules/Modul05-TestEdilebilirTasarimVeMoq/M05.TestableDesign.Tests
 
 | Slayt konusu | Dosya |
 |---|---|
-| 01 · Bağımlılıklar test maliyetini belirler | `Legacy/HardToTestPriceService.cs` (kötü) ↔ `TestablePriceService.cs` (iyi) |
-| 02 · Soyutlama + DI = dikiş yeri | `CheckoutService.cs` constructor'ı |
-| 03 · TimeProvider | `TimeProviderTests.cs` |
-| 04 · Test verisini bilinçli kur | `Builders/CouponBuilder.cs` (Builder + Object Mother) |
-| 05 · AutoFixture ve Bogus | `TestDataGenerationTests.cs` |
-| 06 · Moq double oluştur/yapılandır | `MoqBasicsTests.cs` |
-| 07 · Verify ve çağrı sayıları | `MoqVerifyTests.cs` |
-| 08–09 · Throws / Callback / SetupSequence / async | `MoqAdvancedTests.cs` |
-| 10 · ILogger doğrulaması | `LoggerVerificationTests.cs` + `Doubles/RecordingLogger.cs` |
-| 11 · HttpClient'ı handler sınırında taklit et | `HttpBoundaryTests.cs` + `Doubles/StubHttpMessageHandler.cs` |
-| 12 · NSubstitute alternatifi | `NSubstituteComparisonTests.cs` (aynı senaryo Moq ve NSubstitute ile yan yana, çalışan testler) |
-| 13 · Aşırı mock'lama | `OverMockingTests.cs` |
+| 01 · Bağımlılıklar test maliyetini belirler | `Legacy/01-HardToTestPriceService.cs` (kötü) ↔ `02-TestablePriceService.cs` (iyi) |
+| 02 · Soyutlama + DI = dikiş yeri | `06-CheckoutService.cs` constructor'ı |
+| 03 · TimeProvider | `01-TimeProviderTests.cs` |
+| 04 · Test verisini bilinçli kur | `Builders/02-CouponBuilder.cs` (Builder + Object Mother) |
+| 05 · AutoFixture ve Bogus | `03-TestDataGenerationTests.cs` |
+| 06 · Moq double oluştur/yapılandır | `04-MoqBasicsTests.cs` |
+| 07 · Verify ve çağrı sayıları | `05-MoqVerifyTests.cs` |
+| 08–09 · Throws / Callback / SetupSequence / async | `06-MoqAdvancedTests.cs` |
+| 10 · ILogger doğrulaması | `08-LoggerVerificationTests.cs` + `Doubles/07-RecordingLogger.cs` |
+| 11 · HttpClient'ı handler sınırında taklit et | `10-HttpBoundaryTests.cs` + `Doubles/09-StubHttpMessageHandler.cs` |
+| 12 · NSubstitute alternatifi | `11-NSubstituteComparisonTests.cs` (aynı senaryo Moq ve NSubstitute ile yan yana, çalışan testler) |
+| 13 · Aşırı mock'lama | `12-OverMockingTests.cs` |
 
 ## Modülün en önemli iki testi
 

@@ -6,7 +6,7 @@ namespace M02.XUnitBasics;
 /// </summary>
 public sealed class RemoteCatalogClient(bool isAvailable)
 {
-    public async Task<Product> LoadAsync(string sku, CancellationToken cancellationToken = default)
+    public async Task<Product> LoadAsync(string productCode, CancellationToken cancellationToken = default)
     {
         // Gerçek bir I/O beklemesini temsil eden minimum asenkron sınır.
         await Task.Yield();
@@ -17,6 +17,6 @@ public sealed class RemoteCatalogClient(bool isAvailable)
             throw new HttpRequestException("Katalog servisine ulaşılamıyor.");
         }
 
-        return new Product(sku, "Uzak Ürün", 199.90m, 10);
+        return new Product(productCode, "Uzak Ürün", 199.90m, 10);
     }
 }

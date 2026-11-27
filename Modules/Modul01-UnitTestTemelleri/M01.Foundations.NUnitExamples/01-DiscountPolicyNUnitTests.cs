@@ -5,8 +5,8 @@ namespace M01.Foundations.NUnitExamples;
 /// <summary>
 /// KONU 04 — "MSTest, NUnit ve xUnit" (NUnit tarafı)
 ///
-/// AYNI davranış, `M01.Foundations.Tests/Unit/DiscountPolicyTests.cs` (xUnit) ve
-/// `M01.Foundations.MSTestExamples/DiscountPolicyMSTests.cs` (MSTest) ile yan yana.
+/// AYNI davranış, `M01.Foundations.Tests/Unit/01-DiscountPolicyTests.cs` (xUnit) ve
+/// `M01.Foundations.MSTestExamples/01-DiscountPolicyMSTests.cs` (MSTest) ile yan yana.
 /// Karşılaştırma tablosu MSTest dosyasında.
 ///
 /// NUnit'e özgü iki nokta:

@@ -32,6 +32,7 @@ public sealed class PricingService(IExchangeRateProvider rateProvider)
 
         // CancellationToken'ı aşağı doğru taşımak, iptal davranışının da
         // test edilebilir olmasını sağlar (bkz. Modül 05).
-        return decimal.Round(cart.Total() / rate, 2, MidpointRounding.AwayFromZero);
+        // Sonucu iki ondalık basamağa yuvarlar; tam ortadaki değerleri sıfırdan uzağa yuvarlar.
+        return decimal.Round(cart.Total() / rate, 2);
     }
 }

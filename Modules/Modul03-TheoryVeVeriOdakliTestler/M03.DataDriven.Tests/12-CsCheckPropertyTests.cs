@@ -11,7 +11,7 @@ namespace M03.DataDriven.Tests;
 /// Sample bir istisna fırlatır; mesajda küçültülmüş örnek ve bir SEED bulunur.
 /// O seed'i Sample(..., seed: "...") ile verirseniz aynı koşu birebir tekrar eder.
 ///
-/// FsCheck karşılığı için bkz. FsCheckPropertyTests.cs; el yapımı hâli PropertyBasedTests.cs.
+/// FsCheck karşılığı için bkz. 11-FsCheckPropertyTests.cs; el yapımı hâli 10-PropertyBasedTests.cs.
 /// </summary>
 public class CsCheckPropertyTests
 {

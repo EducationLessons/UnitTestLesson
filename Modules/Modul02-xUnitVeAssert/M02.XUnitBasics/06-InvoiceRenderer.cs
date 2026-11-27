@@ -9,7 +9,7 @@ namespace M02.XUnitBasics;
 /// </summary>
 public static class InvoiceRenderer
 {
-    public static string Render(string customer, DateOnly issuedOn, IReadOnlyList<(string Sku, int Qty, decimal UnitPrice)> lines)
+    public static string Render(string customer, DateOnly issuedOn, IReadOnlyList<(string ProductCode, int Qty, decimal UnitPrice)> lines)
     {
         var culture = CultureInfo.GetCultureInfo("tr-TR");
         var builder = new StringBuilder();
@@ -19,10 +19,10 @@ public static class InvoiceRenderer
         builder.AppendLine($"Müşteri : {customer}");
         builder.AppendLine($"Tarih   : {issuedOn.ToString("dd.MM.yyyy", culture)}");
         builder.AppendLine();
-        builder.AppendLine("SKU           ADET     BİRİM      TUTAR");
+        builder.AppendLine("KOD           ADET     BİRİM      TUTAR");
 
         decimal total = 0;
-        foreach (var (sku, qty, unitPrice) in lines)
+        foreach (var (productCode, qty, unitPrice) in lines)
         {
             var lineTotal = qty * unitPrice;
             total += lineTotal;
@@ -30,7 +30,7 @@ public static class InvoiceRenderer
             // Aksi halde çıktı, testi çalıştıran makinenin kültürüne göre değişir
             // ve snapshot testi başka bir makinede kırılır (kırılgan test!).
             builder.AppendLine(string.Create(culture,
-                $"{sku,-12} {qty,5} {unitPrice,9:N2} {lineTotal,10:N2}"));
+                $"{productCode,-12} {qty,5} {unitPrice,9:N2} {lineTotal,10:N2}"));
         }
 
         builder.AppendLine();

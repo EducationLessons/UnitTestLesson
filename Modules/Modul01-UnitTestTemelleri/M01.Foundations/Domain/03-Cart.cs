@@ -11,7 +11,7 @@ public sealed class Cart
     /// <summary>Sepetteki satırların salt-okunur görünümü.</summary>
     public IReadOnlyList<CartLine> Lines => _lines;
 
-    /// <summary>Sepete satır ekler. Aynı SKU tekrar eklenirse adetler birleşir.</summary>
+    /// <summary>Sepete satır ekler. Aynı ürün kodu tekrar eklenirse adetler birleşir.</summary>
     public void Add(CartLine line)
     {
         ArgumentNullException.ThrowIfNull(line);
@@ -22,7 +22,7 @@ public sealed class Cart
                 nameof(line), line.Quantity, "Adet en az 1 olmalıdır.");
         }
 
-        var existingIndex = _lines.FindIndex(x => x.Sku == line.Sku);
+        var existingIndex = _lines.FindIndex(x => x.ProductCode == line.ProductCode);
         if (existingIndex >= 0)
         {
             var existing = _lines[existingIndex];

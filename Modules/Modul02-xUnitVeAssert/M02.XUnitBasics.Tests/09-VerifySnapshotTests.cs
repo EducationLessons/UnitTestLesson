@@ -7,7 +7,7 @@ namespace M02.XUnitBasics.Tests;
 /// <summary>
 /// KONU 10 (devam) — Aynı fikir, GERÇEK kütüphaneyle: Verify (VerifyTests/Verify).
 ///
-/// Önce SnapshotTests.cs'teki EL YAPIMI hâli inceleyin: çıktıyı yaz, referansla karşılaştır,
+/// Önce 08-SnapshotTests.cs'teki EL YAPIMI hâli inceleyin: çıktıyı yaz, referansla karşılaştır,
 /// referans yoksa .received dosyası bırak. Verify bu döngünün TAMAMINI otomatikleştirir:
 ///   1) İlk çalıştırmada {Sınıf}.{Metot}.received.txt üretir ve testi KIRAR.
 ///   2) Siz içeriği inceleyip .verified.txt olarak kabul edersiniz (dosyayı yeniden adlandırın
@@ -60,7 +60,7 @@ public class VerifySnapshotTests
             Customer = "Ada Yazılım A.Ş.",
             Lines = new[]
             {
-                new { keyboard.Sku, keyboard.Name, Quantity = 2, keyboard.Price },
+                new { keyboard.ProductCode, keyboard.Name, Quantity = 2, keyboard.Price },
             },
             RemainingStock = keyboard.Stock,
         };

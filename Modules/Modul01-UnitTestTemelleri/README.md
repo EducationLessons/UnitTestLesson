@@ -15,11 +15,11 @@ dotnet test Modules/Modul01-UnitTestTemelleri/M01.Foundations.XUnitV3Examples
 
 | Slayt konusu | Nerede |
 |---|---|
-| 01 · Unit test, tanımı | `Tests/Unit/DiscountPolicyTests.cs` |
-| 02 · Unit / Integration / E2E | `Tests/Integration/PricingServiceIntegrationTests.cs` |
+| 01 · Unit test, tanımı | `Tests/Unit/01-DiscountPolicyTests.cs` |
+| 02 · Unit / Integration / E2E | `Tests/Integration/03-PricingServiceIntegrationTests.cs` |
 | 03 · Test piramidi | `[Trait("Kapsam", ...)]` etiketleri + aşağıdaki filtreleme |
-| 04 · MSTest, NUnit ve xUnit | `MSTestExamples/DiscountPolicyMSTests.cs` (karşılaştırma tablosu), `NUnitExamples/DiscountPolicyNUnitTests.cs` — aynı senaryolar xUnit karşılığıyla yan yana |
-| 05 · xUnit v2 ve v3 | `XUnitV3Examples/XUnitV3FeatureTests.cs` (`ValueTask` IAsyncLifetime, `TestContext.Current`, `Assert.SkipWhen`, `OutputType=Exe`) |
+| 04 · MSTest, NUnit ve xUnit | `MSTestExamples/01-DiscountPolicyMSTests.cs` (karşılaştırma tablosu), `NUnitExamples/01-DiscountPolicyNUnitTests.cs` — aynı senaryolar xUnit karşılığıyla yan yana |
+| 05 · xUnit v2 ve v3 | `XUnitV3Examples/01-XUnitV3FeatureTests.cs` (`ValueTask` IAsyncLifetime, `TestContext.Current`, `Assert.SkipWhen`, `OutputType=Exe`) |
 | 06 · Microsoft.Testing.Platform | `XUnitV3Examples` projesi — aşağıdaki "Aynı proje, üç runner" bölümü |
 | 07 · Çözümü test kapsamına göre organize et | `Tests/Unit/` ve `Tests/Integration/` klasörleri |
 

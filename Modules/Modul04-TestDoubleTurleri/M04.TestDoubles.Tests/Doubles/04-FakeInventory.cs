@@ -21,17 +21,17 @@ public sealed class FakeInventory : IInventory
         _stock = initialStock is null ? [] : new Dictionary<string, int>(initialStock);
     }
 
-    public int AvailableQuantity(string sku) => _stock.GetValueOrDefault(sku, 0);
+    public int AvailableQuantity(string productCode) => _stock.GetValueOrDefault(productCode, 0);
 
-    public void Reserve(string sku, int quantity)
+    public void Reserve(string productCode, int quantity)
     {
-        var available = AvailableQuantity(sku);
+        var available = AvailableQuantity(productCode);
         if (quantity > available)
         {
             // Gerçek depo gibi davranıyoruz: geçersiz durumu sessizce kabul etmiyoruz.
-            throw new InvalidOperationException($"'{sku}' için yeterli stok yok.");
+            throw new InvalidOperationException($"'{productCode}' için yeterli stok yok.");
         }
 
-        _stock[sku] = available - quantity;
+        _stock[productCode] = available - quantity;
     }
 }

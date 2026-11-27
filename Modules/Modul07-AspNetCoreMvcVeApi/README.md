@@ -11,16 +11,16 @@ dotnet test Modules/Modul07-AspNetCoreMvcVeApi/M07.WebApp.Tests
 
 | Slayt konusu | Dosya |
 |---|---|
-| 01 · MVC testlerini sorumluluğa göre yapılandır | `Controllers/ProductsController.cs` (ince controller) |
-| 02 · Aksiyonları senaryoya göre test et | `MvcControllerTests.cs` — Index, Details, Create, **Edit**, Delete |
-| 03 · ActionResult sözleşmesi | `MvcControllerTests.cs` (ViewResult / RedirectToAction / NotFound) |
-| 04 · ModelState ve doğrulama dalları | `ModelStateTests.cs` |
-| 05 · FluentValidation doğrulayıcıları | `ValidatorTests.cs` |
-| 06 · API CRUD sözleşmesi | `ApiControllerTests.cs` |
-| 07 · Minimal API uç noktaları | `MinimalApiHandlerTests.cs` + `Endpoints/StockEndpoints.cs` |
-| 08 · TempData ve ClaimsPrincipal | `TestContextFactory.cs`, `ClaimsPrincipalTests.cs` |
-| 09 · İş kurallarını web'in altında test et | `BusinessRuleTests.cs` + `Domain/PricingRules.cs` |
-| 10 · TDD döngüsü | `TddWalkthroughTests.cs` + `Domain/StockBadge.cs` |
+| 01 · MVC testlerini sorumluluğa göre yapılandır | `Controllers/05-ProductsController.cs` (ince controller) |
+| 02 · Aksiyonları senaryoya göre test et | `02-MvcControllerTests.cs` — Index, Details, Create, **Edit**, Delete |
+| 03 · ActionResult sözleşmesi | `02-MvcControllerTests.cs` (ViewResult / RedirectToAction / NotFound) |
+| 04 · ModelState ve doğrulama dalları | `03-ModelStateTests.cs` |
+| 05 · FluentValidation doğrulayıcıları | `04-ValidatorTests.cs` |
+| 06 · API CRUD sözleşmesi | `05-ApiControllerTests.cs` |
+| 07 · Minimal API uç noktaları | `06-MinimalApiHandlerTests.cs` + `Endpoints/08-StockEndpoints.cs` |
+| 08 · TempData ve ClaimsPrincipal | `01-TestContextFactory.cs`, `07-ClaimsPrincipalTests.cs` |
+| 09 · İş kurallarını web'in altında test et | `08-BusinessRuleTests.cs` + `Domain/09-PricingRules.cs` |
+| 10 · TDD döngüsü | `09-TddWalkthroughTests.cs` + `Domain/10-StockBadge.cs` |
 
 ## Edit: slayttaki dört yol tek aksiyonda
 
@@ -52,10 +52,10 @@ muhtemelen iş kuralı yanlış katmandadır.
 
 | Tuzak | Çözüm | Nerede |
 |---|---|---|
-| Unit testte model binding **çalışmaz**, ModelState boş gelir | Hatayı elle ekleyin | `ModelStateTests.cs` |
-| `TempData` sağlayıcısı yoksa `NullReferenceException` | `TestContextFactory.CreateTempData()` | `TestContextFactory.cs` |
+| Unit testte model binding **çalışmaz**, ModelState boş gelir | Hatayı elle ekleyin | `03-ModelStateTests.cs` |
+| `TempData` sağlayıcısı yoksa `NullReferenceException` | `TestContextFactory.CreateTempData()` | `01-TestContextFactory.cs` |
 | `ClaimsIdentity`'ye `authenticationType` verilmezse `IsAuthenticated == false` | Kurucuya şema adı verin | `TestContextFactory.AuthenticatedUser` |
-| `ActionResult<T>` içinde sonuç `result.Result`'tadır | `result.Result.Should().BeOfType<OkObjectResult>()` | `ApiControllerTests.cs` |
+| `ActionResult<T>` içinde sonuç `result.Result`'tadır | `result.Result.Should().BeOfType<OkObjectResult>()` | `05-ApiControllerTests.cs` |
 
 ## Minimal API: hangi seviyede test?
 
@@ -68,8 +68,8 @@ Lambda içine gömülmüş bir handler'ı unit test edemezsiniz — bu, tasarım
 
 ## TDD'yi canlı göstermek
 
-`TddWalkthroughTests.cs` içindeki testler **yazıldıkları sırayla** duruyor.
-Dersте `StockBadge.cs`'i silip testleri tek tek geri ekleyerek Red → Green → Refactor
+`09-TddWalkthroughTests.cs` içindeki testler **yazıldıkları sırayla** duruyor.
+Dersте `10-StockBadge.cs`'i silip testleri tek tek geri ekleyerek Red → Green → Refactor
 döngüsünü canlandırabilirsiniz.
 
 ## Sınıfta sorulacak sorular

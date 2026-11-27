@@ -9,30 +9,30 @@ namespace M06.BestPractices;
 public sealed class ShoppingBasket
 {
     // İç temsil (implementation detail). Yarın List yerine başka bir yapı olabilir.
-    private readonly List<(string Sku, int Quantity)> _items = [];
+    private readonly List<(string ProductCode, int Quantity)> _items = [];
 
     /// <summary>DAVRANIŞ: sepete ürün eklenir.</summary>
-    public void Add(string sku, int quantity)
+    public void Add(string productCode, int quantity)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(sku);
+        ArgumentException.ThrowIfNullOrWhiteSpace(productCode);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
 
-        var index = _items.FindIndex(x => x.Sku == sku);
+        var index = _items.FindIndex(x => x.ProductCode == productCode);
         if (index >= 0)
         {
-            _items[index] = (sku, _items[index].Quantity + quantity);
+            _items[index] = (productCode, _items[index].Quantity + quantity);
             return;
         }
 
-        _items.Add((sku, quantity));
+        _items.Add((productCode, quantity));
     }
 
     /// <summary>DAVRANIŞ: sepetteki toplam adet.</summary>
     public int TotalQuantity => _items.Sum(x => x.Quantity);
 
-    /// <summary>DAVRANIŞ: belirli bir SKU için adet (yoksa 0).</summary>
-    public int QuantityOf(string sku) =>
-        _items.Where(x => x.Sku == sku).Sum(x => x.Quantity);
+    /// <summary>DAVRANIŞ: belirli bir ürün kodu için adet (yoksa 0).</summary>
+    public int QuantityOf(string productCode) =>
+        _items.Where(x => x.ProductCode == productCode).Sum(x => x.Quantity);
 
     /// <summary>DAVRANIŞ: farklı ürün sayısı.</summary>
     public int DistinctItemCount => _items.Count;

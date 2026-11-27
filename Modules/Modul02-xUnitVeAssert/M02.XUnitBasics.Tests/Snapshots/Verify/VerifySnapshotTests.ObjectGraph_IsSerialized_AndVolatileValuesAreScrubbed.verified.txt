@@ -4,7 +4,7 @@
   Customer: Ada Yazılım A.Ş.,
   Lines: [
     {
-      Sku: KLAVYE-01,
+      ProductCode: KLAVYE-01,
       Name: Mekanik Klavye,
       Quantity: 2,
       Price: 750.0

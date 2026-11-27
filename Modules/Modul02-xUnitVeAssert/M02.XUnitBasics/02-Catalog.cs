@@ -11,11 +11,11 @@ public sealed class Catalog
     public void Add(Product product)
     {
         ArgumentNullException.ThrowIfNull(product);
-        _products[product.Sku] = product;
+        _products[product.ProductCode] = product;
     }
 
     /// <summary>Bulunamazsa null döner (Assert.Null / Assert.NotNull örneği).</summary>
-    public Product? Find(string sku) => _products.GetValueOrDefault(sku);
+    public Product? Find(string productCode) => _products.GetValueOrDefault(productCode);
 
     /// <summary>Stokta olan ürünler, isme göre sıralı.</summary>
     public IReadOnlyList<Product> InStock() =>

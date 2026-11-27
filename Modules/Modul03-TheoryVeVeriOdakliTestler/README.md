@@ -11,16 +11,16 @@ dotnet test Modules/Modul03-TheoryVeVeriOdakliTestler/M03.DataDriven.Tests
 
 | Slayt konusu | Dosya |
 |---|---|
-| 01 · Fact ve Theory | `FactVsTheoryTests.cs` |
-| 02 · InlineData | `InlineDataTests.cs` |
-| 03 · MemberData | `MemberDataTests.cs` |
-| 04 · ClassData ve TheoryData | `ClassDataAndTheoryDataTests.cs` |
-| 05 · Trait ve Skip | `TraitAndSkipTests.cs` |
-| 06 · IClassFixture | `ClassFixtureTests.cs` |
-| 07 · Collection fixture | `CollectionFixtureTests.cs` |
-| 08 · Paralellik ve izolasyon | `ParallelIsolationTests.cs` |
-| 09 · Asenkron testler | `AsyncTestTests.cs` |
-| 10 · Property-based test | Önce mekanizma: `PropertyBasedTests.cs` — sonra kütüphane: `FsCheckPropertyTests.cs`, `CsCheckPropertyTests.cs` |
+| 01 · Fact ve Theory | `01-FactVsTheoryTests.cs` |
+| 02 · InlineData | `02-InlineDataTests.cs` |
+| 03 · MemberData | `03-MemberDataTests.cs` |
+| 04 · ClassData ve TheoryData | `04-ClassDataAndTheoryDataTests.cs` |
+| 05 · Trait ve Skip | `05-TraitAndSkipTests.cs` |
+| 06 · IClassFixture | `06-ClassFixtureTests.cs` |
+| 07 · Collection fixture | `07-CollectionFixtureTests.cs` |
+| 08 · Paralellik ve izolasyon | `08-ParallelIsolationTests.cs` |
+| 09 · Asenkron testler | `09-AsyncTestTests.cs` |
+| 10 · Property-based test | Önce mekanizma: `10-PropertyBasedTests.cs` — sonra kütüphane: `11-FsCheckPropertyTests.cs`, `12-CsCheckPropertyTests.cs` |
 
 ## Öne çıkan anlar
 
@@ -48,9 +48,9 @@ Aynı değişmezler gerçek kütüphanelerle de yazıldı:
 
 | Dosya | Kütüphane | Gösterdiği |
 |---|---|---|
-| `FsCheckPropertyTests.cs` | `FsCheck.Xunit` | `[Property(MaxTest = 500)]` + `Prop.ForAll(Gen.Choose(1, 3999)...)` |
+| `11-FsCheckPropertyTests.cs` | `FsCheck.Xunit` | `[Property(MaxTest = 500)]` + `Prop.ForAll(Gen.Choose(1, 3999)...)` |
 | `FsCheckPropertyTests.WrongProperty_IsShrunkToMinimalCounterexample` | `FsCheck` | Kasıtlı yanlış özellik (`n < 100`); FsCheck karşı örneği **tam olarak 100**'e küçültür (shrinking) |
-| `CsCheckPropertyTests.cs` | `CsCheck` | Framework bağımsız `Gen.Int[1, 3999].Sample(...)`, iki üreticiyi `Gen.Select` ile birleştirme |
+| `12-CsCheckPropertyTests.cs` | `CsCheck` | Framework bağımsız `Gen.Int[1, 3999].Sample(...)`, iki üreticiyi `Gen.Select` ile birleştirme |
 
 Tekrarlanabilirlik: başarısız koşuda FsCheck `Replay` değeri, CsCheck `seed` değeri yazdırır;
 o değeri teste verince aynı senaryo birebir tekrar eder.

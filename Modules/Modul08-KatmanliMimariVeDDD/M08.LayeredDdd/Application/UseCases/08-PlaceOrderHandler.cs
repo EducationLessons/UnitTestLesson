@@ -13,7 +13,7 @@ public sealed record PlaceOrderCommand(OrderId OrderId, CustomerId CustomerId, I
     : ICommand<PlaceOrderResult>;
 
 /// <summary>Komut içindeki satır.</summary>
-public sealed record PlaceOrderLine(string Sku, int Quantity, decimal UnitPrice);
+public sealed record PlaceOrderLine(string ProductCode, int Quantity, decimal UnitPrice);
 
 /// <summary>Kullanım senaryosu sonucu.</summary>
 public sealed record PlaceOrderResult(bool IsSuccessful, OrderId? OrderId, decimal Total, string? Error)
@@ -72,7 +72,7 @@ public sealed class PlaceOrderHandler(
         {
             foreach (var line in command.Lines)
             {
-                order.AddLine(line.Sku, line.Quantity, new Money(line.UnitPrice, "TRY"));
+                order.AddLine(line.ProductCode, line.Quantity, new Money(line.UnitPrice, "TRY"));
             }
 
             if (order.Total.Amount > limit)

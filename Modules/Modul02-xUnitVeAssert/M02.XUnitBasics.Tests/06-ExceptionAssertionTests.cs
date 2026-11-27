@@ -62,6 +62,6 @@ public class ExceptionAssertionTests
 
         var product = await client.LoadAsync("MOUSE-01");
 
-        Assert.Equal("MOUSE-01", product.Sku);
+        Assert.Equal("MOUSE-01", product.ProductCode);
     }
 }

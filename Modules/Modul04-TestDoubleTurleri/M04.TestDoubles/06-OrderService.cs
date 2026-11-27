@@ -32,17 +32,17 @@ public sealed class OrderService(
         // 1) Stok kontrolü — IInventory'den GİRDİ alıyoruz (sorgu).
         foreach (var line in lines)
         {
-            if (inventory.AvailableQuantity(line.Sku) < line.Quantity)
+            if (inventory.AvailableQuantity(line.ProductCode) < line.Quantity)
             {
-                auditLog.Write($"Stok yetersiz: {line.Sku}");
-                return OrderResult.Failure($"'{line.Sku}' için yeterli stok yok.");
+                auditLog.Write($"Stok yetersiz: {line.ProductCode}");
+                return OrderResult.Failure($"'{line.ProductCode}' için yeterli stok yok.");
             }
         }
 
         // 2) Rezervasyon — IInventory üzerinde DURUM değiştiriyoruz (komut).
         foreach (var line in lines)
         {
-            inventory.Reserve(line.Sku, line.Quantity);
+            inventory.Reserve(line.ProductCode, line.Quantity);
         }
 
         var orderNumber = orderNumberGenerator.Next();

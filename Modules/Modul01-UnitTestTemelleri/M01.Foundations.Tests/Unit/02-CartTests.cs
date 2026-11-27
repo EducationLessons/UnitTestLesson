@@ -21,7 +21,7 @@ public class CartTests
     }
 
     [Fact]
-    public void Add_WhenSameSkuAddedTwice_MergesQuantities()
+    public void Add_WhenSameProductCodeAddedTwice_MergesQuantities()
     {
         var cart = new Cart();
         cart.Add(new CartLine("KLAVYE-01", 750m, 1));

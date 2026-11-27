@@ -8,7 +8,7 @@ namespace M03.DataDriven.Tests;
 /// <summary>
 /// KONU 10 (devam) — Aynı fikir, GERÇEK kütüphaneyle: FsCheck.
 ///
-/// Önce PropertyBasedTests.cs'teki EL YAPIMI hâli inceleyin: Random + döngü + Assert.
+/// Önce 10-PropertyBasedTests.cs'teki EL YAPIMI hâli inceleyin: Random + döngü + Assert.
 /// Mekanizmayı anladıktan sonra kütüphane size üç şey kazandırır:
 ///   1) ÜRETİCİLER (generator): "1..3999 arası tamsayı" gibi uzayları tek satırda tanımlarsınız.
 ///   2) KÜÇÜLTME (shrinking): hata bulununca girdiyi otomatik olarak EN KÜÇÜK karşı örneğe indirir.
@@ -17,7 +17,7 @@ namespace M03.DataDriven.Tests;
 ///      [Property(Replay = "...")] ile aynı senaryo birebir yeniden üretilir.
 ///
 /// Kural aynı kalır: geniş kuralları ÖZELLİKLE, bilinen sınırları ÖRNEKLE test edin.
-/// CsCheck karşılığı için bkz. CsCheckPropertyTests.cs.
+/// CsCheck karşılığı için bkz. 12-CsCheckPropertyTests.cs.
 /// </summary>
 public class FsCheckPropertyTests
 {

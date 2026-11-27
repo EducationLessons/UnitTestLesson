@@ -21,16 +21,16 @@ dotnet test UnitTestLesson.sln --filter "Kapsam!=E2E"
 
 | Slayt konusu | Dosya |
 |---|---|
-| 01 · Entegrasyon testi gerçek bir sınırı geçer | `HttpPipelineTests.cs` |
+| 01 · Entegrasyon testi gerçek bir sınırı geçer | `04-HttpPipelineTests.cs` |
 | 02 · Unit–integration sınırını tanımla | Aşağıdaki tablo |
-| 03 · WebApplicationFactory | `Infrastructure/BooksApiFactory.cs` |
-| 04 · Servisleri test ortamı için değiştir | aynı dosya (`ConfigureTestServices`) + `Infrastructure/TestAuthHandler.cs` |
-| 05 · EF Core test altyapısını dürüstçe seç | `EfCoreProviderTests.cs` |
+| 03 · WebApplicationFactory | `Infrastructure/01-BooksApiFactory.cs` |
+| 04 · Servisleri test ortamı için değiştir | aynı dosya (`ConfigureTestServices`) + `Infrastructure/02-TestAuthHandler.cs` |
+| 05 · EF Core test altyapısını dürüstçe seç | `05-EfCoreProviderTests.cs` |
 | 06 · Gerçek DbContext sorgu davranışı | aynı dosya |
-| 07 · WireMock.Net ile dış API simülasyonu | `ExternalApiTests.cs` |
-| 08 · Arka plan servislerini iki seviyede test et | `BackgroundServiceUnitTests.cs`, `BackgroundServiceIntegrationTests.cs` + `M09.IntegrationApi/Background/ReservationCleanup.cs` |
-| 09 · Entegrasyon testlerini ayrı projede tut | `Infrastructure/ApiCollection.cs` + bu proje yapısı |
-| 10 · Playwright ile uçtan uca testler | `M09.IntegrationApi.E2E.Tests/BookCatalogJourneyTests.cs` + `Infrastructure/BooksAppServer.cs` + `M09.IntegrationApi/wwwroot/index.html` |
+| 07 · WireMock.Net ile dış API simülasyonu | `06-ExternalApiTests.cs` |
+| 08 · Arka plan servislerini iki seviyede test et | `07-BackgroundServiceUnitTests.cs`, `08-BackgroundServiceIntegrationTests.cs` + `M09.IntegrationApi/Background/06-ReservationCleanup.cs` |
+| 09 · Entegrasyon testlerini ayrı projede tut | `Infrastructure/03-ApiCollection.cs` + bu proje yapısı |
+| 10 · Playwright ile uçtan uca testler | `M09.IntegrationApi.E2E.Tests/03-BookCatalogJourneyTests.cs` + `Infrastructure/01-BooksAppServer.cs` + `M09.IntegrationApi/wwwroot/index.html` |
 
 ## Unit mi, integration mı?
 

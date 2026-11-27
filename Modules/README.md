@@ -115,7 +115,7 @@ cd Modules/Modul06-IyiUnitTestOzellikleri/M06.BestPractices.Tests
 dotnet stryker
 ```
 
-`CoverageAndMutationTests.cs` içindeki `BAD_...` ve `GOOD_...` testlerini karşılaştırarak
+`05-CoverageAndMutationTests.cs` içindeki `BAD_...` ve `GOOD_...` testlerini karşılaştırarak
 "aynı kapsam, farklı koruma" dersini canlı gösterebilirsiniz.
 
 ---
@@ -128,6 +128,20 @@ dotnet stryker
 3. **Modül 06** — durup değerlendirme: iyi test neye benzer?
 4. **Modül 07–08** — gerçek mimarilerde test: web katmanı ve alan katmanı.
 5. **Modül 09–10** — sınırları gerçekten geçmek: in-memory host, sonra gerçek altyapı.
+
+### Modül içi okuma sırası
+
+Her projedeki `.cs` dosyaları okuma sırasına göre numaralıdır (`01-`, `02-`, …); numara
+alt klasörler dahil **proje genelinde** tek bir sıradır. Test projelerinde yardımcı dosyalar
+(double, fixture, builder) onları ilk kullanan testten hemen önce gelir.
+`Program.cs`, `AppHost.cs` ve EF migration'ları numarasızdır.
+
+Modül içinde proje sırası: **önce uygulama projesi, sonra test projesi.** Birden fazla test
+projesi olan modüller:
+
+- **Modül 01:** `M01.Foundations` → `.Tests` → `.MSTestExamples` → `.NUnitExamples` → `.XUnitV3Examples`
+- **Modül 09:** `M09.IntegrationApi` → `.Tests` → `.E2E.Tests`
+- **Modül 10:** `M10.ContainerApi` → `M10.ContainerApi.Tests` → `M10.AppHost` → `M10.AppHost.Tests`
 
 Her modül klasöründe, o modülün **kendi README'si** vardır: konu → dosya eşlemesi,
 çalıştırma komutu ve sınıfta sorulacak tartışma soruları.

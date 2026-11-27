@@ -17,13 +17,13 @@ Sonraki çalıştırmalar birkaç saniyede tamamlanır.
 
 | Slayt konusu | Dosya |
 |---|---|
-| 01 · Tek kullanımlık gerçek altyapı | `PostgresBehaviourTests.cs` |
-| 02 · Senaryonun ihtiyacı kadar altyapı başlat | `Infrastructure/InfrastructureFixture.cs`, `Infrastructure/BrokerFixtures.cs` |
+| 01 · Tek kullanımlık gerçek altyapı | `02-PostgresBehaviourTests.cs` |
+| 02 · Senaryonun ihtiyacı kadar altyapı başlat | `Infrastructure/01-InfrastructureFixture.cs`, `Infrastructure/05-BrokerFixtures.cs` |
 | 03 · Async fixture ile yaşam döngüsü | aynı dosya (`IAsyncLifetime`, `ICollectionFixture`) |
 | 04 · Migration ve seed testin parçası | `MigrateAsync()` + `Migrations_CreateTheExpectedSchema` |
-| 05 · Veritabanı durumunu Respawn ile sıfırla | `Infrastructure/InfrastructureFixture.cs` (`ResetDatabaseAsync` / `TruncateDatabaseAsync`) + `RespawnResetTests.cs` |
-| 06 · Mesaj broker'larını gerçek protokolle test et | `RabbitMqMessagingTests.cs`, `KafkaMessagingTests.cs` (+ `RedisCacheTests.cs`) |
-| 07 · Dağıtık uygulamayı .NET Aspire ile test et | `M10.AppHost/AppHost.cs` + `M10.AppHost.Tests/AppHostSystemTests.cs` |
+| 05 · Veritabanı durumunu Respawn ile sıfırla | `Infrastructure/01-InfrastructureFixture.cs` (`ResetDatabaseAsync` / `TruncateDatabaseAsync`) + `03-RespawnResetTests.cs` |
+| 06 · Mesaj broker'larını gerçek protokolle test et | `06-RabbitMqMessagingTests.cs`, `07-KafkaMessagingTests.cs` (+ `04-RedisCacheTests.cs`) |
+| 07 · Dağıtık uygulamayı .NET Aspire ile test et | `M10.AppHost/AppHost.cs` + `M10.AppHost.Tests/01-AppHostSystemTests.cs` |
 | 08 · GitHub Actions | `.github/workflows/modules-ci.yml` |
 | 09 · Kapsama raporu | Kök `README.md` |
 

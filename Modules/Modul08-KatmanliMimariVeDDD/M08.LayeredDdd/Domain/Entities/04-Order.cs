@@ -7,7 +7,7 @@ namespace M08.LayeredDdd.Domain.Entities;
 public enum OrderStatus { Draft = 0, Placed = 1, Cancelled = 2 }
 
 /// <summary>Sipariş satırı — Order aggregate'inin İÇİNDE yaşar.</summary>
-public sealed record OrderLine(string Sku, int Quantity, Money UnitPrice)
+public sealed record OrderLine(string ProductCode, int Quantity, Money UnitPrice)
 {
     public Money LineTotal => UnitPrice.Multiply(Quantity);
 }
@@ -58,7 +58,7 @@ public sealed class Order
             : _lines.Select(l => l.LineTotal).Aggregate((a, b) => a.Add(b));
 
     /// <summary>Satır ekler. DEĞİŞMEZ #2 ve #3 burada korunur.</summary>
-    public void AddLine(string sku, int quantity, Money unitPrice)
+    public void AddLine(string productCode, int quantity, Money unitPrice)
     {
         if (Status != OrderStatus.Draft)
         {
@@ -66,10 +66,10 @@ public sealed class Order
                 $"Yalnızca taslak siparişe satır eklenebilir. Mevcut durum: {Status}.");
         }
 
-        ArgumentException.ThrowIfNullOrWhiteSpace(sku);
+        ArgumentException.ThrowIfNullOrWhiteSpace(productCode);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
 
-        var candidate = new OrderLine(sku, quantity, unitPrice);
+        var candidate = new OrderLine(productCode, quantity, unitPrice);
 
         // DEĞİŞMEZ #3: limit kontrolü, satır EKLENMEDEN önce yapılır.
         // Böylece geçersiz duruma HİÇ girilmez (bu, "geçersiz durum oluşamaz"ın karşılığıdır).

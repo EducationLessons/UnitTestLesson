@@ -14,9 +14,9 @@ namespace M04.TestDoubles.Tests.Doubles;
 /// </summary>
 public sealed class StubInventory(IReadOnlyDictionary<string, int> stockLevels) : IInventory
 {
-    public int AvailableQuantity(string sku) => stockLevels.GetValueOrDefault(sku, 0);
+    public int AvailableQuantity(string productCode) => stockLevels.GetValueOrDefault(productCode, 0);
 
-    public void Reserve(string sku, int quantity)
+    public void Reserve(string productCode, int quantity)
     {
         // Stub, komutları sessizce yutar; durum tutmaz.
     }

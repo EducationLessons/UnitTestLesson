@@ -15,11 +15,11 @@ dotnet test Modules/Modul04-TestDoubleTurleri/M04.TestDoubles.Tests
 
 | Slayt konusu | Dosya |
 |---|---|
-| 01 · Test double'lar işbirlikçileri kontrol eder | `OrderService.cs` (4 farklı sınır) |
-| 02 · Dummy ve Stub | `Doubles/DummyAuditLog.cs`, `Doubles/StubInventory.cs`, `DummyAndStubTests.cs` |
-| 03 · Fake ve Spy | `Doubles/FakeInventory.cs`, `Doubles/SpyEmailSender.cs`, `FakeAndSpyTests.cs` |
-| 04 · Mock giden etkileşimi doğrular | `Doubles/MockEmailSender.cs`, `MockTests.cs` |
-| 05 · Durum / çıktı / davranış doğrulaması | `StateVsBehaviourTests.cs` |
+| 01 · Test double'lar işbirlikçileri kontrol eder | `06-OrderService.cs` (4 farklı sınır) |
+| 02 · Dummy ve Stub | `Doubles/01-DummyAuditLog.cs`, `Doubles/02-StubInventory.cs`, `03-DummyAndStubTests.cs` |
+| 03 · Fake ve Spy | `Doubles/04-FakeInventory.cs`, `Doubles/05-SpyEmailSender.cs`, `06-FakeAndSpyTests.cs` |
+| 04 · Mock giden etkileşimi doğrular | `Doubles/07-MockEmailSender.cs`, `08-MockTests.cs` |
+| 05 · Durum / çıktı / davranış doğrulaması | `09-StateVsBehaviourTests.cs` |
 | 06 · En hafif double'ı seç | Aşağıdaki karar tablosu |
 
 ## Karar tablosu

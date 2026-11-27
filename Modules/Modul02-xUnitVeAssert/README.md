@@ -12,15 +12,15 @@ dotnet test Modules/Modul02-xUnitVeAssert/M02.XUnitBasics.Tests
 | Slayt konusu | Dosya |
 |---|---|
 | 01 · Test projesi oluşturma | `.csproj` dosyaları + kök `Directory.Build.props` |
-| 02 · Arrange–Act–Assert | `FirstTestTests.cs` |
-| 03 · xUnit yaşam döngüsü | `LifecycleTests.cs` (constructor, `IDisposable`, `IAsyncLifetime`) |
+| 02 · Arrange–Act–Assert | `01-FirstTestTests.cs` |
+| 03 · xUnit yaşam döngüsü | `02-LifecycleTests.cs` (constructor, `IDisposable`, `IAsyncLifetime`) |
 | 04 · Testleri niyete göre adlandır | Davranış testleri `Metot_Senaryo_BeklenenSonuc` deseninde (örn. `Create_WithBlankInput_Throws`); assert kataloğu ve yaşam döngüsü testleri iki parçalı `Konu_NeGösterir` biçiminde (örn. `Equal_ComparesValues`) |
-| 05 · Temel assert'ler | `CoreAssertionTests.cs` |
-| 06 · Metin assert'leri | `StringAssertionTests.cs` |
-| 07 · Aralık ve tip assert'leri | `RangeAndTypeAssertionTests.cs` |
-| 08 · İstisna testleri | `ExceptionAssertionTests.cs` |
-| 09 · FluentAssertions | `FluentAssertionsTests.cs` |
-| 10 · Verify / snapshot | Önce mekanizma: `SnapshotTests.cs` + `Snapshots/Invoice.verified.txt` — sonra kütüphane: `VerifySnapshotTests.cs` + `Snapshots/Verify/*.verified.txt` |
+| 05 · Temel assert'ler | `03-CoreAssertionTests.cs` |
+| 06 · Metin assert'leri | `04-StringAssertionTests.cs` |
+| 07 · Aralık ve tip assert'leri | `05-RangeAndTypeAssertionTests.cs` |
+| 08 · İstisna testleri | `06-ExceptionAssertionTests.cs` |
+| 09 · FluentAssertions | `07-FluentAssertionsTests.cs` |
+| 10 · Verify / snapshot | Önce mekanizma: `08-SnapshotTests.cs` + `Snapshots/Invoice.verified.txt` — sonra kütüphane: `09-VerifySnapshotTests.cs` + `Snapshots/Verify/*.verified.txt` |
 
 ## Öne çıkan anlar
 
@@ -53,11 +53,11 @@ cp Modules/Modul02-xUnitVeAssert/M02.XUnitBasics.Tests/bin/Debug/net10.0/Snapsho
 ```
 
 Gerçek projede bu akışı **Verify** (VerifyTests/Verify) kütüphanesi otomatikleştirir.
-Önce yukarıdaki el yapımı hâlle mekanizmayı gösterin, sonra `VerifySnapshotTests.cs`'e geçin.
+Önce yukarıdaki el yapımı hâlle mekanizmayı gösterin, sonra `09-VerifySnapshotTests.cs`'e geçin.
 
 ## Verify ile aynı akış (`Verify.Xunit`)
 
-`VerifySnapshotTests.cs` üç şeyi gösterir:
+`09-VerifySnapshotTests.cs` üç şeyi gösterir:
 
 | Test | Ders |
 |---|---|

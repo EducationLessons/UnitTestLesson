@@ -3,7 +3,7 @@ FATURA
 Müşteri : Ada Yazılım A.Ş.
 Tarih   : 14.03.2026
 
-SKU           ADET     BİRİM      TUTAR
+KOD           ADET     BİRİM      TUTAR
 KLAVYE-01        2    750,00   1.500,00
 MOUSE-01         1    250,00     250,00
 MONITOR-27       1  5.000,00   5.000,00

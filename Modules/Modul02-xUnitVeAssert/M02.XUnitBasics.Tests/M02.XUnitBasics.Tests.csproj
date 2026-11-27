@@ -7,7 +7,7 @@
   <ItemGroup>
     <!-- Akıcı (fluent) assert sözdizimi örnekleri için. -->
     <PackageReference Include="FluentAssertions" />
-    <!-- Gerçek snapshot kütüphanesi (Konu 10). El yapımı hâli SnapshotTests.cs'te. -->
+    <!-- Gerçek snapshot kütüphanesi (Konu 10). El yapımı hâli 08-SnapshotTests.cs'te. -->
     <PackageReference Include="Verify.Xunit" />
   </ItemGroup>
 

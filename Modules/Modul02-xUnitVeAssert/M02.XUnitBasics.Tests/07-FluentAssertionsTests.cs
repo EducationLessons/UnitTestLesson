@@ -44,7 +44,7 @@ public class FluentAssertionsTests
             .And.OnlyContain(p => p.Stock > 0)
             .And.BeInAscendingOrder(p => p.Name);
 
-        inStock.Select(p => p.Sku).Should().ContainInOrder("A-1", "B-1");
+        inStock.Select(p => p.ProductCode).Should().ContainInOrder("A-1", "B-1");
     }
 
     [Fact]

@@ -22,12 +22,12 @@ M08.LayeredDdd/
     Cqrs/          ICommand, ICommandHandler, ICommandPipelineBehavior, CommandDispatcher, ValidationBehavior
     Ports/         IOrderRepository, ICustomerDirectory, IDomainEventPublisher
     UseCases/      PlaceOrderHandler, PlaceOrderCommandValidator
-    ApplicationServiceRegistration.cs  ← AddApplication() DI kayıtları
+    12-ApplicationServiceRegistration.cs  ← AddApplication() DI kayıtları
   Infrastructure/  ← teknoloji adaptörleri. Application'ı tanır.
 ```
 
 > Gerçek projede bunlar **ayrı projeler** olur ve derleyici bağımlılık yönünü zorunlu kılar.
-> Burada aynı kuralı **mimari testlerle** uyguluyoruz — bkz. `Architecture/ArchitectureTests.cs`.
+> Burada aynı kuralı **mimari testlerle** uyguluyoruz — bkz. `Architecture/08-ArchitectureTests.cs`.
 
 ## Konu → dosya eşlemesi
 
@@ -35,14 +35,14 @@ M08.LayeredDdd/
 |---|---|
 | 01 · Mimari, ilkeleri değil sınırları değiştirir | Yukarıdaki katman düzeni |
 | 02 · Testleri katman ve kapsama göre organize et | `Tests/Domain/`, `Tests/Application/`, `Tests/Architecture/` |
-| 03 · Alan testleri iş kararlarını korur | `Domain/EntityAndAggregateTests.cs` |
-| 04 · Application testleri kullanım senaryolarını doğrular | `Application/PlaceOrderHandlerTests.cs` |
-| 05 · CQRS/MediatR handler'ları | handler: `PlaceOrderHandlerTests.cs` (doğrudan `new`) · behavior: `Application/CommandPipelineTests.cs` · kayıt + pipeline: `Application/CommandPipelineIntegrationTests.cs` |
-| 06 · Subcutaneous testler | `Application/SubcutaneousTests.cs` |
-| 07 · Value object / Entity / Aggregate | `Domain/ValueObjectTests.cs`, `Domain/EntityAndAggregateTests.cs` |
+| 03 · Alan testleri iş kararlarını korur | `Domain/02-EntityAndAggregateTests.cs` |
+| 04 · Application testleri kullanım senaryolarını doğrular | `Application/04-PlaceOrderHandlerTests.cs` |
+| 05 · CQRS/MediatR handler'ları | handler: `04-PlaceOrderHandlerTests.cs` (doğrudan `new`) · behavior: `Application/05-CommandPipelineTests.cs` · kayıt + pipeline: `Application/06-CommandPipelineIntegrationTests.cs` |
+| 06 · Subcutaneous testler | `Application/07-SubcutaneousTests.cs` |
+| 07 · Value object / Entity / Aggregate | `Domain/01-ValueObjectTests.cs`, `Domain/02-EntityAndAggregateTests.cs` |
 | 08 · Değişmezler her işlemden sonra geçerli olmalı | `EntityAndAggregateTests` (aggregate bölümü) |
-| 09 · Alan olayları ve alan servisleri | `Domain/DomainEventTests.cs` |
-| 10 · Mimari testler | `Architecture/ArchitectureTests.cs` |
+| 09 · Alan olayları ve alan servisleri | `Domain/03-DomainEventTests.cs` |
+| 10 · Mimari testler | `Architecture/08-ArchitectureTests.cs` |
 
 ## CQRS: neden MediatR yok?
 
@@ -62,9 +62,9 @@ Test stratejisi, kütüphane hangisi olursa olsun **aynıdır**:
 
 | Ne test ediliyor | Nasıl | Dosya |
 |---|---|---|
-| Handler (iş akışı) | Doğrudan `new`, DI yok | `PlaceOrderHandlerTests.cs` |
-| Behavior (doğrulama) | Doğrudan `new`, sahte `next` delegesi | `CommandPipelineTests.cs` |
-| Kayıtlar, behavior sırası, kısa devre | Gerçek `ServiceCollection` + `AddApplication()` | `CommandPipelineIntegrationTests.cs` |
+| Handler (iş akışı) | Doğrudan `new`, DI yok | `04-PlaceOrderHandlerTests.cs` |
+| Behavior (doğrulama) | Doğrudan `new`, sahte `next` delegesi | `05-CommandPipelineTests.cs` |
+| Kayıtlar, behavior sırası, kısa devre | Gerçek `ServiceCollection` + `AddApplication()` | `06-CommandPipelineIntegrationTests.cs` |
 
 `Behaviors_RunInRegistrationOrder_AroundTheHandler` bir **sıralama** doğrulaması yapar —
 burada meşrudur, çünkü sıra test edilen davranışın kendisidir.
@@ -105,7 +105,7 @@ karşılığında bir test vardır — hem **reddedildiğini** hem de reddedildi
 8. `Application/Cqrs` (genel altyapı) → `UseCases` bağımlılığı **yok**
 9. Adı `Handler` ile biten sınıflar `Application/UseCases` içinde
 
-Deneyin: `Domain/Entities/Order.cs`'e `using M08.LayeredDdd.Infrastructure;` ekleyin
+Deneyin: `Domain/Entities/04-Order.cs`'e `using M08.LayeredDdd.Infrastructure;` ekleyin
 ve `Order` sınıfına bu katmandan bir tip kullanan alan koyun (örn.
 `private InMemoryOrderRepository? _repository;`), sonra testi çalıştırın — mimari ihlali
 **derleme sonrası anında** yakalanır. Yalnızca `using` eklemek yetmez: NetArchTest

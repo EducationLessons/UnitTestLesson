@@ -3,7 +3,7 @@ using M08.LayeredDdd.Application.Cqrs;
 namespace M08.LayeredDdd.Application.UseCases;
 
 /// <summary>
-/// Komutun BİÇİMSEL doğrulaması (boş SKU, sıfır adet, negatif fiyat...).
+/// Komutun BİÇİMSEL doğrulaması (boş ürün kodu, sıfır adet, negatif fiyat...).
 /// İş kuralları (limit, durum geçişleri) burada DEĞİL, aggregate'in içindedir.
 /// </summary>
 public sealed class PlaceOrderCommandValidator : ICommandValidator<PlaceOrderCommand>
@@ -16,9 +16,9 @@ public sealed class PlaceOrderCommandValidator : ICommandValidator<PlaceOrderCom
         {
             var line = request.Lines[i];
 
-            if (string.IsNullOrWhiteSpace(line.Sku))
+            if (string.IsNullOrWhiteSpace(line.ProductCode))
             {
-                errors.Add($"Satır {i + 1}: SKU zorunludur.");
+                errors.Add($"Satır {i + 1}: Ürün kodu zorunludur.");
             }
 
             if (line.Quantity <= 0)
