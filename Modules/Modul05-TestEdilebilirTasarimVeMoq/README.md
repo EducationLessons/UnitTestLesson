@@ -17,6 +17,7 @@ dotnet test Modules/Modul05-TestEdilebilirTasarimVeMoq/M05.TestableDesign.Tests
 | AutoFixture ve Bogus | `03-TestDataGenerationTests.cs` |
 | Moq: oluştur / yapılandır | `04-MoqBasicsTests.cs` |
 | Moq: Verify ve çağrı sayıları | `05-MoqVerifyTests.cs` |
+| **Moq metot rehberi** (her metoda basit örnek) | `MoqOrnekleri/` klasörü: Returns, It.*, Throws, Callback, SetupSequence, Verify, Property, out/event, Strict/CallBase |
 
 ## Moq hızlı referansı
 
