@@ -1,5 +1,6 @@
 using M09.IntegrationApi.Data;
 using M09.IntegrationApi.Domain;
+using M09.IntegrationApi.Messaging;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
@@ -67,6 +68,10 @@ public sealed class BooksAppServer : WebApplicationFactory<Program>, IAsyncLifet
             services.RemoveAll<AppDbContext>();
             services.AddDbContext<AppDbContext>(options => options.UseSqlite(ConnectionString));
 
+            // E2E testleri tarayıcı yolculuğunu test eder; RabbitMQ gerekmesin.
+            services.RemoveAll<IQueueService>();
+            services.AddSingleton<IQueueService, NoOpQueueService>();
+
             using var scope = services.BuildServiceProvider().CreateScope();
             scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreated();
         });
@@ -91,5 +96,12 @@ public sealed class BooksAppServer : WebApplicationFactory<Program>, IAsyncLifet
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         db.Books.AddRange(books);
         await db.SaveChangesAsync();
+    }
+
+    /// <summary>Mesajı yutup hiçbir şey yapmayan kuyruk.</summary>
+    private sealed class NoOpQueueService : IQueueService
+    {
+        public Task PublishAsync<T>(string queueName, T message, CancellationToken cancellationToken = default) =>
+            Task.CompletedTask;
     }
 }

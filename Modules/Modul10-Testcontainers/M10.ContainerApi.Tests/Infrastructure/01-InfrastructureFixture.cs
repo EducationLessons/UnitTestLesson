@@ -1,8 +1,6 @@
 using M10.ContainerApi.Caching;
 using M10.ContainerApi.Data;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
-using Respawn;
 using StackExchange.Redis;
 using Testcontainers.PostgreSql;
 using Testcontainers.Redis;
@@ -17,7 +15,7 @@ namespace M10.ContainerApi.Tests.Infrastructure;
 ///   • rastgele host portu + AÇIK hazır olma kontrolü (sabit gecikme YOK),
 ///   • IAsyncLifetime ile yaşam döngüsü yönetimi,
 ///   • MIGRATION'lar testin parçası,
-///   • testler arası sıfırlama Respawn ile (KONU 05).
+///   • testler arası sıfırlama EF Core ile (KONU 05).
 ///
 /// YAŞAM DÖNGÜSÜ SEÇİMİ (KONU 03):
 ///   • Test başına container : en güçlü izolasyon, en yüksek maliyet.
@@ -45,11 +43,6 @@ public sealed class InfrastructureFixture : IAsyncLifetime
 
     public IConnectionMultiplexer Redis { get; private set; } = null!;
 
-    // KONU 05 — Respawn, açık bir bağlantı üzerinden çalışır ve tablo listesini
-    // (yabancı anahtar sırasıyla) bir kez çıkarıp önbelleğe alır.
-    private NpgsqlConnection _respawnConnection = null!;
-    private Respawner _respawner = null!;
-
     public async Task InitializeAsync()
     {
         // İki container'ı PARALEL başlatıyoruz — süite saniyeler kazandırır.
@@ -70,27 +63,12 @@ public sealed class InfrastructureFixture : IAsyncLifetime
         await using var db = CreateDbContext();
         await db.Database.MigrateAsync();
 
-        // KONU 05 — Respawner MIGRATION'LARDAN SONRA, fixture başına BİR KEZ kurulur.
-        // Şema artık hazır; Respawn hangi tabloları hangi sırayla temizleyeceğini
-        // şimdi çıkarır. Migration geçmişi tablosu ASLA silinmemeli — yoksa EF
-        // bir sonraki MigrateAsync'te şemayı yeniden kurmaya çalışır.
-        _respawnConnection = new NpgsqlConnection(PostgresConnectionString);
-        await _respawnConnection.OpenAsync();
-
-        _respawner = await Respawner.CreateAsync(_respawnConnection, new RespawnerOptions
-        {
-            DbAdapter = DbAdapter.Postgres,
-            SchemasToInclude = ["public"],
-            TablesToIgnore = ["__EFMigrationsHistory"],
-        });
-
         await SeedReferenceDataAsync();
     }
 
     public async Task DisposeAsync()
     {
         // Temizlik GARANTİLİ olmalı: sızan container CI ajanını doldurur.
-        await _respawnConnection.DisposeAsync();
         await Redis.DisposeAsync();
         await _redis.DisposeAsync();
         await _postgres.DisposeAsync();
@@ -117,19 +95,25 @@ public sealed class InfrastructureFixture : IAsyncLifetime
     /// <summary>
     /// KONU 03 + 05 — Paylaşılan kaynak DETERMİNİSTİK SIFIRLAMA ister.
     ///
-    /// ANA YÖNTEM: Respawn. Şemaya dokunmaz, sadece SATIRLARI siler; tabloları
-    /// yabancı anahtar sırasıyla kendisi bulur. Yeni tablo eklendiğinde bu metodu
-    /// güncellemeniz GEREKMEZ — elle yazılan TRUNCATE'in en büyük zayıflığı budur.
+    /// ANA YÖNTEM: EF Core ExecuteDeleteAsync. Zaten EF Core kullanıyoruz; ek kütüphane
+    /// gerekmez. Şemaya ve migration geçmişine dokunmaz, sadece SATIRLARI siler (DELETE).
     ///
-    /// DİKKAT: Respawn kimlik (identity) sayacını SIFIRLAMAZ. Testleriniz
-    /// "Id == 1" gibi değerlere güvenmemeli (bkz. RespawnResetTests).
+    /// BEDELİ: yeni tablo eklendiğinde bu metoda bir satır eklemeniz gerekir ve
+    /// yabancı anahtar varsa sırayı siz belirlersiniz (önce bağımlı tablo, sonra ana tablo).
+    ///
+    /// DİKKAT: DELETE kimlik (identity) sayacını SIFIRLAMAZ. Testleriniz
+    /// "Id == 1" gibi değerlere güvenmemeli (bkz. DatabaseResetTests).
     /// </summary>
-    public Task ResetDatabaseAsync() => _respawner.ResetAsync(_respawnConnection);
+    public async Task ResetDatabaseAsync()
+    {
+        await using var db = CreateDbContext();
+        await db.Tickets.ExecuteDeleteAsync();
+    }
 
     /// <summary>
-    /// KONU 05 — ELLE YAPILAN ALTERNATİF: TRUNCATE ... RESTART IDENTITY.
-    /// Tabloyu VE kimlik sayacını sıfırlar. Bedeli: her yeni tabloda bu SQL'i
-    /// elle güncellemeniz gerekir. Respawn'ın otomatikleştirdiği iş tam olarak budur.
+    /// KONU 05 — ALTERNATİF: TRUNCATE ... RESTART IDENTITY (ham SQL).
+    /// Tabloyu VE kimlik sayacını sıfırlar. Bedeli: SQL sağlayıcıya özeldir ve
+    /// tablo adları metin olarak yazılır; tablo yeniden adlandırılırsa derleyici uyarmaz.
     /// </summary>
     public async Task TruncateDatabaseAsync()
     {

@@ -1,13 +1,13 @@
 # Modül 09 — Integration Testing
 
 **Projeler:** `M09.IntegrationApi` · `M09.IntegrationApi.Tests` · `M09.IntegrationApi.E2E.Tests`
-**Test sayısı:** 55 (52 unit + entegrasyon, 3 uçtan uca) — 10'u Docker ister
+**Test sayısı:** 66 (63 unit + entegrasyon, 3 uçtan uca) — 19'u Docker ister
 
 ```bash
-# Unit + entegrasyon testleri (Docker çalışıyor olmalı; PostgreSQL container'ı ~2 sn)
+# Unit + entegrasyon testleri (Docker çalışıyor olmalı; PostgreSQL + RabbitMQ container'ları ~3 sn)
 dotnet test Modules/Modul09-IntegrationTesting/M09.IntegrationApi.Tests
 
-# Docker YOKSA: PostgreSQL kullanan BookService integration testleri hariç (~1 sn)
+# Docker YOKSA: PostgreSQL ve RabbitMQ kullanan integration testleri hariç (~1 sn)
 dotnet test Modules/Modul09-IntegrationTesting/M09.IntegrationApi.Tests --filter "Kapsam!=Docker"
 
 # Uçtan uca (E2E) Playwright testleri — ilk çalıştırmada Chromium indirilir (~150 MB, ~1 dk)
@@ -18,15 +18,15 @@ dotnet test UnitTestLesson.sln --filter "Kapsam!=E2E"
 ```
 
 > Modülün çoğu Docker'sız çalışır (SQLite in-memory + WireMock.Net).
-> Tek istisna `10-BookServiceIntegrationTests.cs`: Testcontainers ile **gerçek PostgreSQL** kullanır
-> (`[Trait("Kapsam", "Docker")]`). Testcontainers'ın ayrıntıları için **Modül 10**.
+> İstisnalar `10-BookServiceIntegrationTests.cs`, `11-RabbitMqQueueServiceTests.cs` ve `12-BookServiceMoqIntegrationTests.cs`: Testcontainers ile
+> **gerçek PostgreSQL ve RabbitMQ** kullanır (`[Trait("Kapsam", "Docker")]`). Testcontainers'ın ayrıntıları için **Modül 10**.
 
 ## Konu → dosya eşlemesi
 
 | Slayt konusu | Dosya |
 |---|---|
 | 01 · Entegrasyon testi gerçek bir sınırı geçer | `04-HttpPipelineTests.cs` |
-| 02 · Unit–integration sınırını tanımla | `09-BookServiceUnitTests.cs`, `10-BookServiceIntegrationTests.cs` + aşağıdaki bölüm |
+| 02 · Unit–integration sınırını tanımla | `09-BookServiceUnitTests.cs`, `10-BookServiceIntegrationTests.cs`, `11-RabbitMqQueueServiceTests.cs`, `12-BookServiceMoqIntegrationTests.cs` + aşağıdaki bölüm |
 | 03 · WebApplicationFactory | `Infrastructure/01-BooksApiFactory.cs` |
 | 04 · Servisleri test ortamı için değiştir | aynı dosya (`ConfigureTestServices`) + `Infrastructure/02-TestAuthHandler.cs` |
 | 05 · EF Core test altyapısını dürüstçe seç | `05-EfCoreProviderTests.cs` |
@@ -52,12 +52,15 @@ Endpoint'lerde iş mantığı **yoktur**; yalnızca servisi çağırıp sonucu H
 ```
 Endpoints/09-BookEndpoints.cs      HTTP ↔ sonuç çevirisi (201 / 400 / 404 / 409 / 502)
         │
-Services/07-BookService.cs         İŞ KURALLARI: doğrulama, ISBN çakışması, önbellek
-        │   bağımlılıkları: IBookRepository, IMemoryCache, ILogger<BookService>
+Services/07-BookService.cs         İŞ KURALLARI: doğrulama, ISBN çakışması, önbellek, olay yayınlama
+        │   bağımlılıkları: IBookRepository, IMemoryCache, ILogger<BookService>, IQueueService
         │
-Repositories/04-BookRepository.cs  SORGULAR: EF Core (sıralama, LIKE, benzersiz indeks)
+        ├── Repositories/04-BookRepository.cs  SORGULAR: EF Core (sıralama, LIKE, benzersiz indeks)
+        │           │
+        │   Data/03-AppDbContext.cs            Veritabanı
         │
-Data/03-AppDbContext.cs            Veritabanı
+        └── Messaging/11-QueueService.cs       IQueueService → RabbitMqQueueService → RabbitMQ
+                                               (kitap eklenince "book-created" kuyruğuna BookCreatedEvent)
 ```
 
 `Services/08-BookPriceService.cs` kur çevirme hesabını (`BookService` + `ICurrencyClient`) yapar.
@@ -71,15 +74,16 @@ Data/03-AppDbContext.cs            Veritabanı
 | `IBookRepository` | **Sahte** (`Mock<IBookRepository>`) | **Gerçek** `BookRepository` + `AppDbContext` + **PostgreSQL** (EF Core + Npgsql, Testcontainers) |
 | `IMemoryCache` | Gerçek `MemoryCache` (süreç içi, hızlı) | Gerçek `MemoryCache` |
 | `ILogger<BookService>` | `NullLogger` | `NullLogger` |
+| `IQueueService` | **Sahte** (`Mock<IQueueService>`) | **Gerçek** `RabbitMqQueueService` + **RabbitMQ** (Testcontainers) |
 
 | | Unit | Integration |
 |---|---|---|
 | Kanıtladığı | Servisin **kararları**: geçersiz istek repository'ye gitmez, çakışmada ekleme yapılmaz, ikinci okuma önbellekten gelir, "yok" sonucu önbelleğe alınmaz | Kararlar **+ sorgular**: satır gerçekten yazılır, fiyat bozulmadan döner, `ORDER BY` çalışır, `LIKE` PostgreSQL'de harf duyarlıdır, benzersiz indeks ikinci ISBN'i (`23505`), `varchar(20)` uzun ISBN'i (`22001`) reddeder |
 | Kanıtlayamadığı | SQL'e çeviri, indeks, sağlayıcı davranışı (cevapları testte **biz** yazıyoruz) | HTTP katmanı: routing, yetkilendirme, JSON (→ `04-HttpPipelineTests.cs`) |
-| Geçilen gerçek sınır | Yok | Veritabanı: Docker'daki PostgreSQL (host ve HTTP yok) |
+| Geçilen gerçek sınır | Yok | Veritabanı ve mesaj broker'ı: Docker'daki PostgreSQL + RabbitMQ (host ve HTTP yok) |
 
-`Infrastructure/04-PostgresFixture.cs` container'ı sınıf başına **bir kez** başlatır. `AppDbContext`
-üretimdekiyle aynıdır, değişen tek şey `UseNpgsql`.
+`Infrastructure/04-PostgresFixture.cs` ve `05-RabbitMqFixture.cs` container'ları `DockerCollection` için
+**bir kez** başlatır; koleksiyondaki sınıflar paylaşır. `AppDbContext` üretimdekiyle aynıdır, değişen tek şey `UseNpgsql`.
 
 **Seed data:** her test `ResetAsync` + `SeedAsync` ile aynı 3 kitapla başlar (Ada, Kayıp Zaman, Zeytin Ağacı;
 ISBN'ler `SeedIsbns` sabitlerinde). Okuma testlerinde Arrange adımı yoktur. Seed, servis üzerinden değil
@@ -94,6 +98,37 @@ doğrudan `DbContext` ile eklenir: `BookService.CreateAsync` bozulursa yalnızca
 
 > **Önbellek ve test izolasyonu:** `IMemoryCache` host boyunca yaşar. `BooksApiFactory.ResetDatabaseAsync`
 > veritabanıyla birlikte önbelleği de temizler; yoksa önceki testin kitabı aynı `Id` ile sonraki teste sızar.
+
+### Kuyruk: mock'lu test ve gerçek test
+
+`BookService.CreateAsync` kitabı kaydettikten sonra `IQueueService` ile `BookCreatedEvent` yayınlar.
+Aynı davranış iki seviyede test edilir; ikisi **farklı soruları** cevaplar:
+
+| | Mock'lu — `09-BookServiceUnitTests.cs` | Gerçek — `10-...IntegrationTests.cs`, `11-RabbitMqQueueServiceTests.cs` |
+|---|---|---|
+| Soru | Servis **yayınlamaya karar verdi mi?** | Mesaj **gerçekten kuyruğa ulaştı mı?** |
+| Nasıl | `queue.Verify(q => q.PublishAsync(...), Times.Once)` | Mesaj RabbitMQ'dan bağımsız bir tüketiciyle okunur |
+| Yakaladığı | Yanlış kuyruk adı, yanlış içerik, reddedilen istekte yayın | Bağlantı, kuyruk tanımı, kablodaki JSON, AMQP özellikleri, sıra, broker'a ulaşılamama |
+| Hız | Milisaniye | Container başlatma birkaç saniye |
+
+> "`PublishAsync` çağrıldı" demek "mesaj kuyruğa ulaştı" demek **değildir**. Örnek:
+> `PublishAsync_WithEvent_WritesCamelCaseJsonToTheQueue` kablodaki gövdede `ı` harfinin `\u0131` olarak
+> gittiğini gösterir; mock'lu testte bu görünmez.
+
+**Karma seçenek — `12-BookServiceMoqIntegrationTests.cs`:** veritabanı gerçek, kuyruk mock.
+"Integration test" her bağımlılığın gerçek olması demek değildir; geçilecek sınırı siz seçersiniz.
+
+| Dosya | Repository | Kuyruk | Docker |
+|---|---|---|---|
+| `09-BookServiceUnitTests.cs` | Mock | Mock | Yok |
+| `12-BookServiceMoqIntegrationTests.cs` | Gerçek (PostgreSQL) | Mock | PostgreSQL |
+| `10-BookServiceIntegrationTests.cs` | Gerçek (PostgreSQL) | Gerçek (RabbitMQ) | PostgreSQL + RabbitMQ |
+
+Mock'un burada kazandırdığı: `CreateAsync_WhenPublishFails_ThrowsButTheBookStaysInTheDatabase` yayını tam
+kayıttan sonra başarısız kılar ve kitabın veritabanında **kaldığını** gösterir (Outbox ihtiyacının kanıtı).
+
+`BooksApiFactory` (HTTP hattı testleri) ve `BooksAppServer` (E2E) `IQueueService`'i bellek içi bir sahteyle
+değiştirir; o testler RabbitMQ istemez.
 
 ### Kural serviste durmak zorunda mıydı? — Rich domain model
 
@@ -125,6 +160,7 @@ Gerçek Program.cs başlangıç yolu çalışır  (DI, middleware, routing — h
          │
          ├─ Katmanlar   → Endpoint, BookService, BookRepository GERÇEK
          ├─ Veritabanı  → SQLite in-memory ile DEĞİŞTİRİLİR
+         ├─ Kuyruk      → InMemoryQueueService ile DEĞİŞTİRİLİR
          ├─ Kur servisi → WireMock.Net sunucusuna YÖNLENDİRİLİR
          └─ Kimlik doğr.→ TestAuthHandler ile DEĞİŞTİRİLİR
 ```

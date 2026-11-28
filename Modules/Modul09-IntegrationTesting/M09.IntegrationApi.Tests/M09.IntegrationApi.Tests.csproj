@@ -26,6 +26,8 @@
          kullandığı için sağlayıcının 11.0.0 kararlı sürümünü burada açıkça seçiyoruz. -->
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" VersionOverride="11.0.0" />
     <PackageReference Include="Testcontainers.PostgreSql" />
+    <!-- IQueueService INTEGRATION testi: tek kullanımlık GERÇEK RabbitMQ (Docker gerekir) -->
+    <PackageReference Include="Testcontainers.RabbitMq" />
   </ItemGroup>
 
 </Project>

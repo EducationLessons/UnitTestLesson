@@ -21,7 +21,7 @@ Sonraki çalıştırmalar birkaç saniyede tamamlanır.
 | 02 · Senaryonun ihtiyacı kadar altyapı başlat | `Infrastructure/01-InfrastructureFixture.cs`, `Infrastructure/05-BrokerFixtures.cs` |
 | 03 · Async fixture ile yaşam döngüsü | aynı dosya (`IAsyncLifetime`, `ICollectionFixture`) |
 | 04 · Migration ve seed testin parçası | `MigrateAsync()` + `Migrations_CreateTheExpectedSchema` |
-| 05 · Veritabanı durumunu Respawn ile sıfırla | `Infrastructure/01-InfrastructureFixture.cs` (`ResetDatabaseAsync` / `TruncateDatabaseAsync`) + `03-RespawnResetTests.cs` |
+| 05 · Veritabanı durumunu testler arasında sıfırla | `Infrastructure/01-InfrastructureFixture.cs` (`ResetDatabaseAsync` / `TruncateDatabaseAsync`) + `03-DatabaseResetTests.cs` |
 | 06 · Mesaj broker'larını gerçek protokolle test et | `06-RabbitMqMessagingTests.cs`, `07-KafkaMessagingTests.cs` (+ `04-RedisCacheTests.cs`) |
 | 07 · Dağıtık uygulamayı .NET Aspire ile test et | `M10.AppHost/AppHost.cs` + `M10.AppHost.Tests/01-AppHostSystemTests.cs` |
 | 08 · GitHub Actions | `.github/workflows/modules-ci.yml` |
@@ -54,9 +54,8 @@ Sonraki çalıştırmalar birkaç saniyede tamamlanır.
 | `StartAsync` hazır olmayı bekler | Sabit `Thread.Sleep` yerine gözlemlenebilir koşul |
 | `MigrateAsync()` (≠ `EnsureCreated`) | **Dağıtım yolunu** da test eder |
 | `ICollectionFixture` | Container pahalıdır; tüm sınıflar tek örneği paylaşır |
-| Sıfırlama: **Respawn** (`ResetDatabaseAsync`) | Paylaşılan kaynakta **deterministik sıfırlama**; yeni tablolar otomatik dahil |
-| `TablesToIgnore = ["__EFMigrationsHistory"]` | Migration geçmişi silinirse EF şemayı yeniden kurmaya çalışır |
-| `TRUNCATE ... RESTART IDENTITY` (`TruncateDatabaseAsync`) | Elle alternatif; kimlik sayacını da sıfırlar ama her tabloda SQL'i güncellemek gerekir |
+| Sıfırlama: **EF Core** `ExecuteDeleteAsync` (`ResetDatabaseAsync`) | Paylaşılan kaynakta **deterministik sıfırlama**; ek kütüphane yok, migration geçmişine dokunmaz |
+| `TRUNCATE ... RESTART IDENTITY` (`TruncateDatabaseAsync`) | Alternatif; kimlik sayacını da sıfırlar ama ham SQL'dir |
 | `redisOptions.AllowAdmin = true` | `FLUSHDB` için gerekli (**üretimde açmayın**) |
 | `WithCleanUp(true)` + `DisposeAsync` | CI'da container sızıntısını önler |
 | Broker'lar **ayrı** `IClassFixture`'da | Sadece onları isteyen test sınıfı RabbitMQ/Kafka'yı başlatır |
@@ -74,25 +73,24 @@ Sonraki çalıştırmalar birkaç saniyede tamamlanır.
 | **Collection fixture + sıfırlama** ← bu repo | ⚠️ sıfırlamaya bağlı | ✅ makul |
 | Süit başına, sıfırlamasız | ❌ testler birbirini kirletir | ✅ en hızlı |
 
-## Respawn ile sıfırlama (slayt 103)
+## Veritabanını testler arasında sıfırlama (slayt 103)
 
-Respawner, migration'lardan **sonra** fixture başına **bir kez** kurulur; her testten önce
-`ResetAsync` çağrılır:
+Zaten EF Core kullanıyoruz; sıfırlama için ek kütüphane yok. Her testten önce satırlar silinir:
 
 ```csharp
-_respawner = await Respawner.CreateAsync(_respawnConnection, new RespawnerOptions
+public async Task ResetDatabaseAsync()
 {
-    DbAdapter = DbAdapter.Postgres,
-    SchemasToInclude = ["public"],
-    TablesToIgnore = ["__EFMigrationsHistory"],
-});
-
-public Task ResetDatabaseAsync() => _respawner.ResetAsync(_respawnConnection);
+    await using var db = CreateDbContext();
+    await db.Tickets.ExecuteDeleteAsync();
+}
 ```
 
-> **Ölçülmüş davranış** (`Respawn_DoesNotRestartIdentity_WhileTruncateRestartIdentityDoes`):
-> Respawn 7 satırları siler ama PostgreSQL kimlik sayacını **sıfırlamaz** — bir sonraki satır
-> kaldığı yerden devam eder. `TRUNCATE ... RESTART IDENTITY` ise sayacı 1'e döndürür.
+Şemaya ve `__EFMigrationsHistory` tablosuna dokunulmaz. Bedeli: yeni tablo eklenince bu metoda bir satır
+eklenir; yabancı anahtar varsa önce bağımlı tablo, sonra ana tablo silinir.
+
+> **Ölçülmüş davranış** (`ResetDatabaseAsync_ComparedToTruncate_DoesNotRestartIdentity`):
+> `ExecuteDeleteAsync` (DELETE) satırları siler ama PostgreSQL kimlik sayacını **sıfırlamaz** — bir sonraki
+> satır kaldığı yerden devam eder. `TRUNCATE ... RESTART IDENTITY` ise sayacı 1'e döndürür.
 > Ders: testler `Id == 1` gibi sabit kimliklere değil, **iş anahtarına** (`Reference`) güvenmeli.
 
 ## .NET Aspire ile sistem testi (slayt 105)
@@ -158,7 +156,7 @@ Bkz. repo kökündeki `.github/workflows/modules-ci.yml`.
 1. `MigrateAsync` yerine `EnsureCreated` kullansaydık hangi hatayı kaçırırdık?
 2. Container'ları test başına başlatmak izolasyonu artırır. Neden yapmıyoruz?
 3. `Truncate_RestartsIdentitySequence` testi neden var? Neyi koruyor?
-   Respawn kimlik sayacını sıfırlamıyorsa, hangi testler kırılırdı?
+   `ExecuteDeleteAsync` kimlik sayacını sıfırlamıyorsa, hangi testler kırılırdı?
 4. `Cache_HonoursTimeToLive` testi 600 ms bekliyor. Bu "sabit gecikme" karşıtı kurala
    aykırı mı? (Tartışma: TTL burada **senaryonun kendisi**.)
 5. `ConsumerGroup_ResumesFromCommittedOffset_AfterRestart` "hiç mesaj gelmedi" demek için

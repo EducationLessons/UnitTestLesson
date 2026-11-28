@@ -2,6 +2,7 @@ using M09.IntegrationApi.Background;
 using M09.IntegrationApi.Data;
 using M09.IntegrationApi.Endpoints;
 using M09.IntegrationApi.External;
+using M09.IntegrationApi.Messaging;
 using M09.IntegrationApi.Repositories;
 using M09.IntegrationApi.Services;
 using Microsoft.EntityFrameworkCore;
@@ -20,6 +21,12 @@ builder.Services.AddMemoryCache();
 builder.Services.AddScoped<IBookRepository, BookRepository>();
 builder.Services.AddScoped<IBookService, BookService>();
 builder.Services.AddScoped<IBookPriceService, BookPriceService>();
+
+// --- Mesaj kuyruğu ----------------------------------------------------------
+// BookService yalnızca IQueueService'i bilir; gerçek implementasyon RabbitMQ.
+// Bağlantı ilk mesajda açılır. Testte bu kayıt DEĞİŞTİRİLİR (ConfigureTestServices).
+builder.Services.AddSingleton<IQueueService>(_ => new RabbitMqQueueService(
+    builder.Configuration["RabbitMq:ConnectionString"] ?? "amqp://guest:guest@localhost:5672"));
 
 // --- Dış servis -------------------------------------------------------------
 builder.Services.AddHttpClient<ICurrencyClient, HttpCurrencyClient>(client =>

@@ -6,20 +6,20 @@ using Microsoft.EntityFrameworkCore;
 namespace M10.ContainerApi.Tests;
 
 /// <summary>
-/// KONU 05 — "Veritabanı durumunu Respawn ile sıfırla"
+/// KONU 05 — "Veritabanı durumunu testler arasında sıfırla"
 ///
 /// Paylaşılan container hızlıdır ama KİRLİDİR: bir testin yazdığı satır
 /// bir sonrakine sızar. Üç seçenek var:
 ///
-///   1) Test başına yeni container  → en temiz, en yavaş.
-///   2) Elle TRUNCATE              → hızlı ama her yeni tabloda SQL'i güncellersiniz.
-///   3) Respawn                    → hızlı, tabloları ve yabancı anahtar sırasını KENDİSİ bulur.
+///   1) Test başına yeni container      → en temiz, en yavaş.
+///   2) EF Core ExecuteDeleteAsync      → hızlı, ek kütüphane yok; kimlik sayacı sıfırlanmaz.
+///   3) TRUNCATE ... RESTART IDENTITY   → hızlı, sayacı da sıfırlar; ham SQL.
 ///
-/// Bu repo (3)'ü kullanır; (2) karşılaştırma için fixture'da duruyor.
+/// Bu repo (2)'yi kullanır; (3) karşılaştırma için fixture'da duruyor.
 /// Buradaki testler, iki yöntemin ARASINDAKİ FARKI gerçek PostgreSQL'de gösterir.
 /// </summary>
 [Collection(InfrastructureCollection.Name)]
-public class RespawnResetTests(InfrastructureFixture fixture) : IAsyncLifetime
+public class DatabaseResetTests(InfrastructureFixture fixture) : IAsyncLifetime
 {
     private static readonly DateTimeOffset Now = new(2026, 3, 14, 10, 0, 0, TimeSpan.Zero);
 
@@ -30,14 +30,14 @@ public class RespawnResetTests(InfrastructureFixture fixture) : IAsyncLifetime
     private static Ticket NewTicket(string reference) => new()
     {
         Reference = reference,
-        Subject = "Respawn denemesi",
+        Subject = "Sıfırlama denemesi",
         CustomerEmail = "musteri@ornek.com",
         Priority = TicketPriority.Normal,
         CreatedAt = Now,
     };
 
     [Fact]
-    public async Task Respawn_DeletesAllRows()
+    public async Task ResetDatabaseAsync_WithExistingRows_DeletesAllRows()
     {
         // Arrange
         await using (var db = fixture.CreateDbContext())
@@ -55,12 +55,12 @@ public class RespawnResetTests(InfrastructureFixture fixture) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Respawn_KeepsSchemaAndMigrationHistory()
+    public async Task ResetDatabaseAsync_AfterMigrations_KeepsSchemaAndMigrationHistory()
     {
         // Act
         await fixture.ResetDatabaseAsync();
 
-        // Assert — migration geçmişi TablesToIgnore sayesinde korunur.
+        // Assert — yalnızca Tickets satırları silindi; migration geçmişi tablosuna dokunulmadı.
         // Silinseydi EF, şemanın hiç kurulmadığını sanıp migration'ları yeniden denerdi.
         await using var db = fixture.CreateDbContext();
         (await db.Database.GetAppliedMigrationsAsync()).Should().NotBeEmpty();
@@ -68,7 +68,7 @@ public class RespawnResetTests(InfrastructureFixture fixture) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Respawn_DoesNotRestartIdentity_WhileTruncateRestartIdentityDoes()
+    public async Task ResetDatabaseAsync_ComparedToTruncate_DoesNotRestartIdentity()
     {
         // Arrange — temiz bir başlangıç: kimlik sayacı 1'den başlasın.
         await fixture.TruncateDatabaseAsync();
@@ -81,15 +81,15 @@ public class RespawnResetTests(InfrastructureFixture fixture) : IAsyncLifetime
             firstId = ticket.Id;
         }
 
-        // Act 1 — Respawn ile sıfırla ve yeni satır ekle.
+        // Act 1 — ExecuteDeleteAsync (DELETE) ile sıfırla ve yeni satır ekle.
         await fixture.ResetDatabaseAsync();
-        int idAfterRespawn;
+        int idAfterDelete;
         await using (var db = fixture.CreateDbContext())
         {
             var ticket = NewTicket("DST-5102");
             db.Tickets.Add(ticket);
             await db.SaveChangesAsync();
-            idAfterRespawn = ticket.Id;
+            idAfterDelete = ticket.Id;
         }
 
         // Act 2 — TRUNCATE ... RESTART IDENTITY ile sıfırla ve yeni satır ekle.
@@ -103,11 +103,11 @@ public class RespawnResetTests(InfrastructureFixture fixture) : IAsyncLifetime
             idAfterTruncate = ticket.Id;
         }
 
-        // Assert — DERS: Respawn satırları siler ama sayaç kaldığı yerden devam eder.
+        // Assert — DERS: DELETE satırları siler ama sayaç kaldığı yerden devam eder.
         // Bu yüzden testler "Id == 1" gibi sabit kimliklere GÜVENMEMELİ;
         // iş anahtarıyla (Reference) arayın.
         firstId.Should().Be(1);
-        idAfterRespawn.Should().Be(firstId + 1);
+        idAfterDelete.Should().Be(firstId + 1);
         idAfterTruncate.Should().Be(1);
     }
 }

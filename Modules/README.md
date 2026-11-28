@@ -10,7 +10,7 @@ Bu klasör, **Modern .NET Testing Masterclass** sunumundaki 10 modülün (+ mima
   katman başına bir proje + ayrı Unit ve Integration test projeleri).
 - Tüm kod yorumları **Türkçe**; kod ve test isimleri sektör standardı İngilizce.
 
-> **Toplam: 490 test** — 489 geçiyor, 1 tanesi `[Fact(Skip = ...)]` dersini göstermek için
+> **Toplam: 501 test** — 500 geçiyor, 1 tanesi `[Fact(Skip = ...)]` dersini göstermek için
 > kasıtlı olarak atlanıyor.
 
 ---
@@ -22,7 +22,7 @@ dotnet build UnitTestLesson.sln
 dotnet test UnitTestLesson.sln
 ```
 
-Modül 10 (Testcontainers ve Aspire) ve Modül 09'daki `BookServiceIntegrationTests` (PostgreSQL) için **Docker'ın çalışıyor olması** gerekir.
+Modül 10 (Testcontainers ve Aspire) ve Modül 09'daki `Kapsam=Docker` testleri (PostgreSQL + RabbitMQ) için **Docker'ın çalışıyor olması** gerekir.
 Modül 09'daki Playwright testleri ilk çalıştırmada Chromium'u **kendisi indirir** (~1 dk).
 Docker ve tarayıcı olmadan diğer testler sorunsuz çalışır:
 
@@ -50,8 +50,8 @@ dotnet test Modules/Modul05-TestEdilebilirTasarimVeMoq/M05.TestableDesign.Tests
 | 06 | `Modul06-IyiUnitTestOzellikleri` | `M06.BestPractices` | 73 | Dört nitelik, kırılgan/mantık yüklü test, sıra bağımsızlığı, flaky test teşhisi ve karantina, kapsam, mutasyon testi, legacy |
 | 07 | `Modul07-AspNetCoreMvcVeApi` | `M07.WebApp` | 53 | MVC controller (Index/Details/Create/Edit/Delete), ActionResult, ModelState, FluentValidation, API CRUD, Minimal API, TempData/Claims, TDD |
 | 08 | `Modul08-KatmanliMimariVeDDD` | `M08.LayeredDdd` | 61 | Value object/Entity/Aggregate, değişmezler, alan olayları, CQRS handler + pipeline (MediatR'sız), subcutaneous, mimari testler |
-| 09 | `Modul09-IntegrationTesting` | `M09.IntegrationApi` | 55 | WebApplicationFactory, servis değiştirme, test auth, EF sağlayıcı seçimi, WireMock.Net, background service, Playwright E2E |
-| 10 | `Modul10-Testcontainers` | `M10.ContainerApi` | 24 | PostgreSQL + Redis + RabbitMQ + Kafka container, async fixture, migration'lar, Respawn, .NET Aspire, CI, kapsama raporu |
+| 09 | `Modul09-IntegrationTesting` | `M09.IntegrationApi` | 66 | WebApplicationFactory, servis değiştirme, test auth, EF sağlayıcı seçimi, WireMock.Net, background service, Playwright E2E |
+| 10 | `Modul10-Testcontainers` | `M10.ContainerApi` | 24 | PostgreSQL + Redis + RabbitMQ + Kafka container, async fixture, migration'lar, veritabanı sıfırlama, .NET Aspire, CI, kapsama raporu |
 | 11 | `Modul11-KlasikKatmanliMimari` | `M11.Layered.*` | 16 | Anemik model, şişman servis, 6 bağımlılıklı unit testin zorluğu, `DateTime.UtcNow` gizli bağımlılığı, WebApplicationFactory integration testi |
 | 12 | `Modul12-CleanArchitecture` | `M12.Clean.*` | 27 | Aynı iş zengin domain ile: mock'suz domain testleri, saf fiyatlandırma fonksiyonu, `TimeProvider`, zengin modelin EF Core kalıcılık testi |
 
@@ -72,7 +72,6 @@ dotnet test Modules/Modul05-TestEdilebilirTasarimVeMoq/M05.TestableDesign.Tests
 | Testcontainers | `4.17.0` | PostgreSQL, Redis, RabbitMQ ve Kafka modülleri |
 | WireMock.Net | `2.31.0` | Programlanabilir HTTP sınırı |
 | NetArchTest.Rules | `1.3.2` | Mimari kuralları çalıştırılabilir test yapmak |
-| Respawn | `7.0.0` | Testler arası veritabanı sıfırlama (Modül 10), Apache-2.0 |
 | Microsoft.Playwright.Xunit | `1.65.0` | Tarayıcı ile uçtan uca test (Modül 09), MIT |
 | Aspire (Hosting, Testing) | `17.0.0` | Dağıtık uygulamanın sistem testi (Modül 10), MIT. AppHost "Project v2" modelinde; Aspire CLI gerekir |
 | MediatR | **yok** | 13.x ve sonrası ticari lisanslı; Modül 08'deki CQRS örneği elle yazılmış bir dispatcher kullanır |

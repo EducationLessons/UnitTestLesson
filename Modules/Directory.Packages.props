@@ -66,8 +66,6 @@
     <PackageVersion Include="CsCheck" Version="5.0.1" />
     <!-- Moq'a alternatif mock kütüphanesi (Modül 05) -->
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
-    <!-- Veritabanı sıfırlama (Modül 10) — Apache-2.0 -->
-    <PackageVersion Include="Respawn" Version="7.0.0" />
     <!-- Tarayıcı ile uçtan uca test (Modül 09) — MIT -->
     <PackageVersion Include="Microsoft.Playwright.Xunit" Version="1.65.0" />
     <!-- Dağıtık uygulama testi (Modül 10) — MIT. Aspire 17 "Project v2": AppHost düz Microsoft.NET.Sdk kullanır. -->

@@ -1,5 +1,6 @@
 using M09.IntegrationApi.Data;
 using M09.IntegrationApi.Domain;
+using M09.IntegrationApi.Messaging;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -25,6 +26,7 @@ namespace M09.IntegrationApi.Tests.Infrastructure;
 ///   • veritabanını SQLite in-memory ile değiştirir,
 ///   • dış kur servisini WireMock.Net'e yönlendirir,
 ///   • test kimlik doğrulama şemasını ekler,
+///   • RabbitMQ kuyruğunu bellek içi bir sahteyle değiştirir (bu testlerin konusu HTTP hattı),
 ///   • gerçek saati FakeTimeProvider ile değiştirir (KONU 08: arka plan servisi).
 ///
 /// ÜRETİM KODU HİÇ DEĞİŞMEZ — tüm değişiklik test tarafındadır.
@@ -45,6 +47,9 @@ public sealed class BooksApiFactory : WebApplicationFactory<Program>, IAsyncLife
     /// bu yüzden arka plan servisi diğer testlerin arasında kendiliğinden çalışmaz.
     /// </summary>
     public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 3, 14, 9, 0, 0, TimeSpan.Zero));
+
+    /// <summary>Host'un kullandığı sahte kuyruk: yayınlanan mesajları bellekte tutar.</summary>
+    public InMemoryQueueService Queue { get; } = new();
 
     public Task InitializeAsync()
     {
@@ -92,6 +97,12 @@ public sealed class BooksApiFactory : WebApplicationFactory<Program>, IAsyncLife
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
 
+            // --- Kuyruğu değiştir -------------------------------------------
+            // Bu fabrikanın testleri HTTP hattını test eder; RabbitMQ gerekmesin.
+            // Gerçek kuyruk testi → 11-RabbitMqQueueServiceTests.cs
+            services.RemoveAll<IQueueService>();
+            services.AddSingleton<IQueueService>(Queue);
+
             // --- Kimlik doğrulamayı değiştir -------------------------------
             services
                 .AddAuthentication(TestAuthHandler.SchemeName)
@@ -130,5 +141,35 @@ public sealed class BooksApiFactory : WebApplicationFactory<Program>, IAsyncLife
         await using var db = CreateDbContext();
         db.Books.AddRange(books);
         await db.SaveChangesAsync();
+    }
+}
+
+/// <summary>
+/// IQueueService'in bellek içi sahtesi (fake): mesajı hiçbir yere göndermez, listede tutar.
+/// HTTP hattı testleri RabbitMQ'ya ihtiyaç duymadan çalışsın diye var.
+/// </summary>
+public sealed class InMemoryQueueService : IQueueService
+{
+    private readonly List<(string QueueName, object Message)> _published = [];
+
+    public IReadOnlyList<(string QueueName, object Message)> Published
+    {
+        get
+        {
+            lock (_published)
+            {
+                return _published.ToList();
+            }
+        }
+    }
+
+    public Task PublishAsync<T>(string queueName, T message, CancellationToken cancellationToken = default)
+    {
+        lock (_published)
+        {
+            _published.Add((queueName, message!));
+        }
+
+        return Task.CompletedTask;
     }
 }

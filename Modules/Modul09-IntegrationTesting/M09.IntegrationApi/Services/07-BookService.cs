@@ -1,4 +1,5 @@
 using M09.IntegrationApi.Domain;
+using M09.IntegrationApi.Messaging;
 using M09.IntegrationApi.Repositories;
 using Microsoft.Extensions.Caching.Memory;
 
@@ -21,19 +22,21 @@ public interface IBookService
 /// <summary>
 /// İŞ MANTIĞI burada durur; endpoint'ler yalnızca HTTP'ye çevirir.
 ///
-/// Üç bağımlılık alır:
+/// Dört bağımlılık alır:
 ///   • IBookRepository → veriye erişim (yavaş ve dış kaynak: veritabanı)
 ///   • IMemoryCache    → tek kitap okumalarını önbelleğe alır
 ///   • ILogger         → olup biteni kaydeder
+///   • IQueueService   → kitap eklenince olay yayınlar (dış kaynak: RabbitMQ)
 ///
 /// Aynı sınıf iki seviyede test edilir:
-///   • UNIT        → repository SAHTE (mock). Kurallar test edilir: doğrulama, çakışma, cache.
-///   • INTEGRATION → repository GERÇEK (EF Core + SQLite). Kurallar + sorgular birlikte test edilir.
+///   • UNIT        → repository ve kuyruk SAHTE (mock). Kurallar test edilir: doğrulama, çakışma, cache, olay.
+///   • INTEGRATION → repository ve kuyruk GERÇEK (PostgreSQL + RabbitMQ). Kurallar + sorgular + mesaj birlikte.
 /// </summary>
 public sealed class BookService(
     IBookRepository repository,
     IMemoryCache cache,
-    ILogger<BookService> logger) : IBookService
+    ILogger<BookService> logger,
+    IQueueService queue) : IBookService
 {
     public static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(5);
 
@@ -79,12 +82,12 @@ public sealed class BookService(
 
         if (string.IsNullOrWhiteSpace(request.Isbn))
         {
-            errors[nameof(request.Isbn)] = ["ISBN zorunludur."];
+            errors[nameof(request.Isbn)] = new[] { "ISBN zorunludur." };
         }
 
         if (request.PriceTry <= 0)
         {
-            errors[nameof(request.PriceTry)] = ["Fiyat pozitif olmalıdır."];
+            errors[nameof(request.PriceTry)] = new[] { "Fiyat pozitif olmalıdır." };
         }
 
         if (errors.Count > 0)
@@ -111,6 +114,14 @@ public sealed class BookService(
 
         await repository.AddAsync(book, cancellationToken);
         logger.LogInformation("Kitap {BookId} eklendi: {Title}.", book.Id, book.Title);
+
+        // Kitap KAYDEDİLDİKTEN sonra olay yayınlanır; reddedilen istek olay üretmez.
+        // Bilinen sınır: kayıt başarılı olup yayın başarısız olursa olay kaybolur.
+        // Gerçek projede çözümü Outbox desenidir; bu dersin kapsamı dışında.
+        await queue.PublishAsync(
+            QueueNames.BookCreated,
+            new BookCreatedEvent(book.Id, book.Isbn, book.Title, book.PriceTry),
+            cancellationToken);
 
         return CreateBookResult.Created(ToResponse(book));
     }

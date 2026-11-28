@@ -8,14 +8,14 @@ namespace M09.IntegrationApi.Tests.Infrastructure;
 /// <summary>
 /// BookService integration testleri için tek kullanımlık GERÇEK PostgreSQL.
 ///
-/// Testcontainers, Docker'da bir PostgreSQL container'ı başlatır; test sınıfı bitince siler.
-/// Container sınıf başına BİR KEZ başlar (pahalı: birkaç saniye); testler arası izolasyonu
+/// Testcontainers, Docker'da bir PostgreSQL container'ı başlatır; testler bitince siler.
+/// Container koleksiyon (DockerCollection) başına BİR KEZ başlar (pahalı: birkaç saniye); testler arası izolasyonu
 /// ResetAsync sağlar (ucuz: iki DELETE).
 ///
 /// İmaj etiketi AÇIKÇA sabitlenir ("postgres:17-alpine"): "latest" kullanmak,
 /// testlerin bir gün sizden habersiz kırılması demektir.
 ///
-/// Testcontainers'ın ayrıntıları (yaşam döngüsü, migration, Respawn) → Modül 10.
+/// Testcontainers'ın ayrıntıları (yaşam döngüsü, migration, sıfırlama) → Modül 10.
 /// </summary>
 public sealed class PostgresFixture : IAsyncLifetime
 {

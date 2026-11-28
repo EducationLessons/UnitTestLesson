@@ -1,6 +1,8 @@
+using System.Text.Json;
 using FluentAssertions;
 using M09.IntegrationApi.Data;
 using M09.IntegrationApi.Domain;
+using M09.IntegrationApi.Messaging;
 using M09.IntegrationApi.Repositories;
 using M09.IntegrationApi.Services;
 using M09.IntegrationApi.Tests.Infrastructure;
@@ -15,27 +17,29 @@ namespace M09.IntegrationApi.Tests;
 /// KONU 02 — "Unit–integration sınırını tanımla": BookService'in INTEGRATION testi
 /// Test edilen kod: Services/07-BookService.cs + Repositories/04-BookRepository.cs
 ///
-/// Unit testle (09 numaralı dosya) TEK fark: repository artık SAHTE değil.
+/// Unit testle (09 numaralı dosya) fark: repository ve kuyruk artık SAHTE değil.
 ///
 ///   • IBookRepository → GERÇEK BookRepository → GERÇEK AppDbContext → GERÇEK PostgreSQL
+///   • IQueueService   → GERÇEK RabbitMqQueueService → GERÇEK RabbitMQ
 ///   • IMemoryCache    → gerçek MemoryCache (unit testteki ile aynı)
 ///   • ILogger         → NullLogger (unit testteki ile aynı)
 ///
-/// Geçilen gerçek sınır: VERİTABANI (EF Core + Npgsql + Docker'daki PostgreSQL).
+/// Geçilen gerçek sınırlar: VERİTABANI ve MESAJ BROKER'I (ikisi de Docker'da).
 /// HTTP yok, host yok, WebApplicationFactory yok; riski açığa çıkaran EN KÜÇÜK sınırı seçtik.
 ///
 /// Bu testlerin kanıtladığı ve mock'lu unit testin ASLA kanıtlayamayacağı şeyler:
 /// LINQ'in SQL'e çevrilmesi, sıralama, LIKE davranışı, benzersiz indeks, sütun uzunluğu,
-/// fiyatın veritabanına gidip bozulmadan dönmesi.
+/// fiyatın veritabanına gidip bozulmadan dönmesi, olayın gerçekten kuyruğa yazılması.
 ///
 /// DOCKER GEREKİR. Docker'sız çalıştırmak için: dotnet test --filter "Kapsam!=Docker"
 /// </summary>
 [Trait("Kapsam", "Docker")]
-public sealed class BookServiceIntegrationTests(PostgresFixture postgres)
-    : IClassFixture<PostgresFixture>, IAsyncLifetime
+[Collection(DockerCollection.Name)]
+public sealed class BookServiceIntegrationTests(PostgresFixture postgres, RabbitMqFixture rabbitMq) : IAsyncLifetime
 {
     private AppDbContext _db = null!;
     private BookRepository _repository = null!;
+    private RabbitMqQueueService _queue = null!;
     private BookService _service = null!;
 
     public async Task InitializeAsync()
@@ -45,14 +49,23 @@ public sealed class BookServiceIntegrationTests(PostgresFixture postgres)
         await postgres.ResetAsync();
         await postgres.SeedAsync();
 
-        // Program.cs'teki zincirin aynısı, elle kuruldu: Service → Repository → DbContext.
+        // Kuyruk da temiz başlar: önceki testin olayı bu teste sızmasın.
+        await rabbitMq.PurgeAsync(QueueNames.BookCreated);
+
+        // Program.cs'teki zincirin aynısı, elle kuruldu: Service → Repository → DbContext,
+        // ve Service → RabbitMqQueueService → RabbitMQ.
         _db = postgres.CreateDbContext();
         _repository = new BookRepository(_db);
+        _queue = new RabbitMqQueueService(rabbitMq.ConnectionString);
         _service = new BookService(
-            _repository, new MemoryCache(new MemoryCacheOptions()), NullLogger<BookService>.Instance);
+            _repository, new MemoryCache(new MemoryCacheOptions()), NullLogger<BookService>.Instance, _queue);
     }
 
-    public async Task DisposeAsync() => await _db.DisposeAsync();
+    public async Task DisposeAsync()
+    {
+        await _queue.DisposeAsync();
+        await _db.DisposeAsync();
+    }
 
     [Fact]
     public async Task ListAsync_WithSeededBooks_ReturnsThemOrderedByTitle()
@@ -112,6 +125,35 @@ public sealed class BookServiceIntegrationTests(PostgresFixture postgres)
 
         saved.Title.Should().Be("Deniz Feneri");
         (await verifyDb.Books.CountAsync()).Should().Be(4, "3 seed kitap + yeni eklenen");
+    }
+
+    [Fact]
+    public async Task CreateAsync_WithValidRequest_PublishesBookCreatedEventToRabbitMq()
+    {
+        var result = await _service.CreateAsync(
+            new CreateBookRequest("978-975-000-001", "Deniz Feneri", "Yeni Yazar", 99.90m, 2025));
+
+        // Unit testte "PublishAsync çağrıldı mı?" diye sormuştuk.
+        // Burada mesajı GERÇEK kuyruktan, bağımsız bir tüketici olarak okuyoruz.
+        var message = await rabbitMq.GetNextMessageAsync(QueueNames.BookCreated);
+
+        message.Should().NotBeNull("kitap eklenince olay kuyruğa yazılmalı");
+        var published = JsonSerializer.Deserialize<BookCreatedEvent>(
+            message!.Body.Span, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+
+        // Olaydaki Id, veritabanının GERÇEKTEN atadığı Id: iki gerçek sistem aynı kitaptan bahsediyor.
+        published.Should().Be(new BookCreatedEvent(result.Book!.Id, "978-975-000-001", "Deniz Feneri", 99.90m));
+    }
+
+    [Fact]
+    public async Task CreateAsync_WithSeededIsbn_PublishesNothingToRabbitMq()
+    {
+        await _service.CreateAsync(
+            new CreateBookRequest(SeedIsbns.Ada, "Başka Kitap", "Başka Yazar", 150m, 2025));
+
+        var message = await rabbitMq.GetNextMessageAsync(QueueNames.BookCreated);
+
+        message.Should().BeNull("reddedilen istek için olay yayınlanmamalı");
     }
 
     [Fact]

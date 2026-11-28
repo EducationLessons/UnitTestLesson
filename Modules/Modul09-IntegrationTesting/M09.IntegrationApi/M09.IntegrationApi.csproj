@@ -3,6 +3,8 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <!-- IQueueService'in gerçek implementasyonu (Messaging/11-QueueService.cs) -->
+    <PackageReference Include="RabbitMQ.Client" />
   </ItemGroup>
 
 </Project>
