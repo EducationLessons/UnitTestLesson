@@ -1,11 +1,14 @@
 # Modül 09 — Integration Testing
 
 **Projeler:** `M09.IntegrationApi` · `M09.IntegrationApi.Tests` · `M09.IntegrationApi.E2E.Tests`
-**Test sayısı:** 30 (27 entegrasyon + 3 uçtan uca)
+**Test sayısı:** 55 (52 unit + entegrasyon, 3 uçtan uca) — 10'u Docker ister
 
 ```bash
-# Entegrasyon testleri (hızlı, ~1 sn)
+# Unit + entegrasyon testleri (Docker çalışıyor olmalı; PostgreSQL container'ı ~2 sn)
 dotnet test Modules/Modul09-IntegrationTesting/M09.IntegrationApi.Tests
+
+# Docker YOKSA: PostgreSQL kullanan BookService integration testleri hariç (~1 sn)
+dotnet test Modules/Modul09-IntegrationTesting/M09.IntegrationApi.Tests --filter "Kapsam!=Docker"
 
 # Uçtan uca (E2E) Playwright testleri — ilk çalıştırmada Chromium indirilir (~150 MB, ~1 dk)
 dotnet test Modules/Modul09-IntegrationTesting/M09.IntegrationApi.E2E.Tests
@@ -14,21 +17,22 @@ dotnet test Modules/Modul09-IntegrationTesting/M09.IntegrationApi.E2E.Tests
 dotnet test UnitTestLesson.sln --filter "Kapsam!=E2E"
 ```
 
-> Docker gerekmez. Bu modül SQLite in-memory + WireMock.Net kullanır.
-> Gerçek PostgreSQL için **Modül 10**.
+> Modülün çoğu Docker'sız çalışır (SQLite in-memory + WireMock.Net).
+> Tek istisna `10-BookServiceIntegrationTests.cs`: Testcontainers ile **gerçek PostgreSQL** kullanır
+> (`[Trait("Kapsam", "Docker")]`). Testcontainers'ın ayrıntıları için **Modül 10**.
 
 ## Konu → dosya eşlemesi
 
 | Slayt konusu | Dosya |
 |---|---|
 | 01 · Entegrasyon testi gerçek bir sınırı geçer | `04-HttpPipelineTests.cs` |
-| 02 · Unit–integration sınırını tanımla | Aşağıdaki tablo |
+| 02 · Unit–integration sınırını tanımla | `09-BookServiceUnitTests.cs`, `10-BookServiceIntegrationTests.cs` + aşağıdaki bölüm |
 | 03 · WebApplicationFactory | `Infrastructure/01-BooksApiFactory.cs` |
 | 04 · Servisleri test ortamı için değiştir | aynı dosya (`ConfigureTestServices`) + `Infrastructure/02-TestAuthHandler.cs` |
 | 05 · EF Core test altyapısını dürüstçe seç | `05-EfCoreProviderTests.cs` |
 | 06 · Gerçek DbContext sorgu davranışı | aynı dosya |
 | 07 · WireMock.Net ile dış API simülasyonu | `06-ExternalApiTests.cs` |
-| 08 · Arka plan servislerini iki seviyede test et | `07-BackgroundServiceUnitTests.cs`, `08-BackgroundServiceIntegrationTests.cs` + `M09.IntegrationApi/Background/06-ReservationCleanup.cs` |
+| 08 · Arka plan servislerini iki seviyede test et | `07-BackgroundServiceUnitTests.cs`, `08-BackgroundServiceIntegrationTests.cs` + `M09.IntegrationApi/Background/10-ReservationCleanup.cs` |
 | 09 · Entegrasyon testlerini ayrı projede tut | `Infrastructure/03-ApiCollection.cs` + bu proje yapısı |
 | 10 · Playwright ile uçtan uca testler | `M09.IntegrationApi.E2E.Tests/03-BookCatalogJourneyTests.cs` + `Infrastructure/01-BooksAppServer.cs` + `M09.IntegrationApi/wwwroot/index.html` |
 
@@ -41,11 +45,85 @@ dotnet test UnitTestLesson.sln --filter "Kapsam!=E2E"
 
 > Riski açığa çıkarabilecek **en küçük** sınırı seçin.
 
+## API katmanları: Endpoint → Service → Repository
+
+Endpoint'lerde iş mantığı **yoktur**; yalnızca servisi çağırıp sonucu HTTP durum koduna çevirirler.
+
+```
+Endpoints/09-BookEndpoints.cs      HTTP ↔ sonuç çevirisi (201 / 400 / 404 / 409 / 502)
+        │
+Services/07-BookService.cs         İŞ KURALLARI: doğrulama, ISBN çakışması, önbellek
+        │   bağımlılıkları: IBookRepository, IMemoryCache, ILogger<BookService>
+        │
+Repositories/04-BookRepository.cs  SORGULAR: EF Core (sıralama, LIKE, benzersiz indeks)
+        │
+Data/03-AppDbContext.cs            Veritabanı
+```
+
+`Services/08-BookPriceService.cs` kur çevirme hesabını (`BookService` + `ICurrencyClient`) yapar.
+
+### Aynı servis, iki seviyede test
+
+`BookService` kurucusuna ne verildiği, testin türünü belirler:
+
+| Bağımlılık | Unit — `09-BookServiceUnitTests.cs` | Integration — `10-BookServiceIntegrationTests.cs` |
+|---|---|---|
+| `IBookRepository` | **Sahte** (`Mock<IBookRepository>`) | **Gerçek** `BookRepository` + `AppDbContext` + **PostgreSQL** (EF Core + Npgsql, Testcontainers) |
+| `IMemoryCache` | Gerçek `MemoryCache` (süreç içi, hızlı) | Gerçek `MemoryCache` |
+| `ILogger<BookService>` | `NullLogger` | `NullLogger` |
+
+| | Unit | Integration |
+|---|---|---|
+| Kanıtladığı | Servisin **kararları**: geçersiz istek repository'ye gitmez, çakışmada ekleme yapılmaz, ikinci okuma önbellekten gelir, "yok" sonucu önbelleğe alınmaz | Kararlar **+ sorgular**: satır gerçekten yazılır, fiyat bozulmadan döner, `ORDER BY` çalışır, `LIKE` PostgreSQL'de harf duyarlıdır, benzersiz indeks ikinci ISBN'i (`23505`), `varchar(20)` uzun ISBN'i (`22001`) reddeder |
+| Kanıtlayamadığı | SQL'e çeviri, indeks, sağlayıcı davranışı (cevapları testte **biz** yazıyoruz) | HTTP katmanı: routing, yetkilendirme, JSON (→ `04-HttpPipelineTests.cs`) |
+| Geçilen gerçek sınır | Yok | Veritabanı: Docker'daki PostgreSQL (host ve HTTP yok) |
+
+`Infrastructure/04-PostgresFixture.cs` container'ı sınıf başına **bir kez** başlatır. `AppDbContext`
+üretimdekiyle aynıdır, değişen tek şey `UseNpgsql`.
+
+**Seed data:** her test `ResetAsync` + `SeedAsync` ile aynı 3 kitapla başlar (Ada, Kayıp Zaman, Zeytin Ağacı;
+ISBN'ler `SeedIsbns` sabitlerinde). Okuma testlerinde Arrange adımı yoktur. Seed, servis üzerinden değil
+doğrudan `DbContext` ile eklenir: `BookService.CreateAsync` bozulursa yalnızca onun testleri kırılır.
+
+**SQLite ile yazılsaydı yanıltacak iki test:**
+
+| Test | SQLite | PostgreSQL |
+|---|---|---|
+| `SearchAsync_WithDifferentCase_FindsNothingOnPostgres` | `ZAMAN` araması kitabı **bulur** | **Bulmaz** (`LIKE` harf duyarlı) |
+| `Repository_AddingIsbnLongerThanTheColumn_IsRejectedByTheDatabase` | 21 karakterlik ISBN **kaydedilir** | **Reddedilir** (`varchar(20)`) |
+
+> **Önbellek ve test izolasyonu:** `IMemoryCache` host boyunca yaşar. `BooksApiFactory.ResetDatabaseAsync`
+> veritabanıyla birlikte önbelleği de temizler; yoksa önceki testin kitabı aynı `Id` ile sonraki teste sızar.
+
+### Kural serviste durmak zorunda mıydı? — Rich domain model
+
+`BookService.CreateAsync` içindeki doğrulama ve ISBN çakışma kontrolü, `Book` yalnızca veri taşıdığı
+(anemik model) için serviste durur. `M09.IntegrationApi.Tests/RichDomainModel/` klasörü aynı kuralları
+domain'e taşıyan **ayrı** bir örnektir (kod ve test aynı klasörde; mevcut API'ye dokunmaz):
+
+| Dosya | İçerik |
+|---|---|
+| `01-BookCatalog.cs` | `Isbn` (değer nesnesi), `CatalogBook`, `BookCatalog` (aggregate) — kurallar burada |
+| `02-CatalogService.cs` | İncelmiş servis: yükle → `catalog.Add(...)` → kaydet. Tek `if` yok |
+| `03-BookCatalogTests.cs` | Kuralların testi: mock, cache, logger, `async` **yok** |
+| `04-CatalogServiceTests.cs` | Servisin testi: yalnızca orkestrasyon (2 test) |
+
+| Kural | Anemik (`BookService`) | Rich (`RichDomainModel/`) |
+|---|---|---|
+| ISBN boş olamaz | Serviste `if` | `Isbn` kurucusu |
+| Fiyat pozitif olmalı | Serviste `if` | `CatalogBook` kurucusu |
+| Aynı ISBN iki kez eklenemez | Serviste `repository.ExistsByIsbnAsync` | `BookCatalog.Add` |
+| Çakışma testinde mock | "`ExistsByIsbnAsync` true dönsün" | Gerekmez; kitap gerçekten eklenir |
+
+> **Sınırı:** `BookCatalog` benzersizliği garanti etmek için kitapların hepsini bellekte tutar. Küçük kümelerde
+> doğru tasarımdır; milyonlarca satırlık tabloda son garanti yine veritabanındaki benzersiz indekstir.
+
 ## `BooksApiFactory` ne yapıyor?
 
 ```
 Gerçek Program.cs başlangıç yolu çalışır  (DI, middleware, routing — hepsi gerçek)
          │
+         ├─ Katmanlar   → Endpoint, BookService, BookRepository GERÇEK
          ├─ Veritabanı  → SQLite in-memory ile DEĞİŞTİRİLİR
          ├─ Kur servisi → WireMock.Net sunucusuna YÖNLENDİRİLİR
          └─ Kimlik doğr.→ TestAuthHandler ile DEĞİŞTİRİLİR
@@ -149,6 +227,8 @@ testin kuralları sızar.
 ## Sınıfta sorulacak sorular
 
 1. `DeleteBook_WithoutAuthentication_Returns401` testi unit testte yazılabilir miydi?
+   `BookServiceUnitTests` ile `BookServiceIntegrationTests` arasındaki tek fark nedir;
+   `Repository_AddingSeededIsbnAgain_IsRejectedByTheDatabase` neden unit testte yazılamaz?
 2. `TestAuthHandler` neden üretimdeki OAuth yığınının yerine geçiyor?
    Bu neyi test etmiyor?
 3. `HttpPipelineTests` içindeki testler paylaşılan bir veritabanı kullanıyor.

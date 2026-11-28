@@ -19,6 +19,13 @@
     <!-- KONU 08: arka plan servisinde zamanı test sürer -->
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="FluentAssertions" />
+    <!-- BookService UNIT testi: repository sahtesi -->
+    <PackageReference Include="Moq" />
+    <!-- BookService INTEGRATION testi: tek kullanımlık GERÇEK PostgreSQL (Docker gerekir).
+         Merkezi sürüm 10.x'tir çünkü Modül 10 EF Core 10'da kalıyor; bu proje EF Core 11
+         kullandığı için sağlayıcının 11.0.0 kararlı sürümünü burada açıkça seçiyoruz. -->
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" VersionOverride="11.0.0" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
   </ItemGroup>
 
 </Project>

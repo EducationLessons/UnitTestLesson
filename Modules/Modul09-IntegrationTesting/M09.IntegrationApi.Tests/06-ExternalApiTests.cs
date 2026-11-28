@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using M09.IntegrationApi.Domain;
-using M09.IntegrationApi.Endpoints;
+using M09.IntegrationApi.Services;
 using M09.IntegrationApi.Tests.Infrastructure;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;

@@ -10,7 +10,7 @@ Bu klasör, **Modern .NET Testing Masterclass** sunumundaki 10 modülün (+ mima
   katman başına bir proje + ayrı Unit ve Integration test projeleri).
 - Tüm kod yorumları **Türkçe**; kod ve test isimleri sektör standardı İngilizce.
 
-> **Toplam: 435 test** — 434 geçiyor, 1 tanesi `[Fact(Skip = ...)]` dersini göstermek için
+> **Toplam: 490 test** — 489 geçiyor, 1 tanesi `[Fact(Skip = ...)]` dersini göstermek için
 > kasıtlı olarak atlanıyor.
 
 ---
@@ -22,12 +22,12 @@ dotnet build UnitTestLesson.sln
 dotnet test UnitTestLesson.sln
 ```
 
-Modül 10 (Testcontainers ve Aspire) için **Docker'ın çalışıyor olması** gerekir.
+Modül 10 (Testcontainers ve Aspire) ve Modül 09'daki `BookServiceIntegrationTests` (PostgreSQL) için **Docker'ın çalışıyor olması** gerekir.
 Modül 09'daki Playwright testleri ilk çalıştırmada Chromium'u **kendisi indirir** (~1 dk).
 Docker ve tarayıcı olmadan diğer testler sorunsuz çalışır:
 
 ```bash
-dotnet test UnitTestLesson.sln --filter "FullyQualifiedName!~M10&Kapsam!=E2E"
+dotnet test UnitTestLesson.sln --filter "FullyQualifiedName!~M10&Kapsam!=E2E&Kapsam!=Docker"
 ```
 
 Tek bir modülü çalıştırmak:
@@ -47,10 +47,10 @@ dotnet test Modules/Modul05-TestEdilebilirTasarimVeMoq/M05.TestableDesign.Tests
 | 03 | `Modul03-TheoryVeVeriOdakliTestler` | `M03.DataDriven` | 62 | Fact/Theory, InlineData/MemberData/ClassData/TheoryData, Trait, Skip, fixture'lar, paralellik, property-based (elle + FsCheck + CsCheck) |
 | 04 | `Modul04-TestDoubleTurleri` | `M04.TestDoubles` | 10 | Dummy, Stub, Fake, Spy, Mock — **elle yazılmış** |
 | 05 | `Modul05-TestEdilebilirTasarimVeMoq` | `M05.TestableDesign` | — | Test edilebilir tasarım, Moq temelleri, TimeProvider, builder/AutoFixture/Bogus |
-| 06 | `Modul06-IyiUnitTestOzellikleri` | `M06.BestPractices` | 43 | Dört nitelik, kırılgan/mantık yüklü test, sıra bağımsızlığı, flaky test teşhisi ve karantina, kapsam, mutasyon testi, legacy |
+| 06 | `Modul06-IyiUnitTestOzellikleri` | `M06.BestPractices` | 73 | Dört nitelik, kırılgan/mantık yüklü test, sıra bağımsızlığı, flaky test teşhisi ve karantina, kapsam, mutasyon testi, legacy |
 | 07 | `Modul07-AspNetCoreMvcVeApi` | `M07.WebApp` | 53 | MVC controller (Index/Details/Create/Edit/Delete), ActionResult, ModelState, FluentValidation, API CRUD, Minimal API, TempData/Claims, TDD |
 | 08 | `Modul08-KatmanliMimariVeDDD` | `M08.LayeredDdd` | 61 | Value object/Entity/Aggregate, değişmezler, alan olayları, CQRS handler + pipeline (MediatR'sız), subcutaneous, mimari testler |
-| 09 | `Modul09-IntegrationTesting` | `M09.IntegrationApi` | 30 | WebApplicationFactory, servis değiştirme, test auth, EF sağlayıcı seçimi, WireMock.Net, background service, Playwright E2E |
+| 09 | `Modul09-IntegrationTesting` | `M09.IntegrationApi` | 55 | WebApplicationFactory, servis değiştirme, test auth, EF sağlayıcı seçimi, WireMock.Net, background service, Playwright E2E |
 | 10 | `Modul10-Testcontainers` | `M10.ContainerApi` | 24 | PostgreSQL + Redis + RabbitMQ + Kafka container, async fixture, migration'lar, Respawn, .NET Aspire, CI, kapsama raporu |
 | 11 | `Modul11-KlasikKatmanliMimari` | `M11.Layered.*` | 16 | Anemik model, şişman servis, 6 bağımlılıklı unit testin zorluğu, `DateTime.UtcNow` gizli bağımlılığı, WebApplicationFactory integration testi |
 | 12 | `Modul12-CleanArchitecture` | `M12.Clean.*` | 27 | Aynı iş zengin domain ile: mock'suz domain testleri, saf fiyatlandırma fonksiyonu, `TimeProvider`, zengin modelin EF Core kalıcılık testi |

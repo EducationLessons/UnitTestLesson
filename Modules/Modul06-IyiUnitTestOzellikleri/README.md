@@ -1,7 +1,7 @@
 # Modül 06 — İyi Bir Unit Testin Özellikleri
 
 **Projeler:** `M06.BestPractices` · `M06.BestPractices.Tests`
-**Test sayısı:** 43
+**Test sayısı:** 73
 
 ```bash
 dotnet test Modules/Modul06-IyiUnitTestOzellikleri/M06.BestPractices.Tests
@@ -11,7 +11,7 @@ dotnet test Modules/Modul06-IyiUnitTestOzellikleri/M06.BestPractices.Tests
 
 | Slayt konusu | Dosya |
 |---|---|
-| 01–02 · Dört nitelik ve denge | `01-FourQualitiesTests.cs` |
+| 01–02 · Dört nitelik ve denge | `01-FourQualitiesTests.cs` + `DortNitelik/` (nitelik başına bir klasör: kod + test) |
 | 03 · Kırılgan ve mantık yüklü testler | `02-BrittleAndLogicHeavyTests.cs` |
 | 04 · Sıra bağımlılığını ortadan kaldır | `03-OrderIndependenceTests.cs` |
 | 05 · Kararsız (flaky) testleri teşhis et | `04-FlakyTestDiagnosisTests.cs` + `Flaky/03-FlakyProneCode.cs` |
@@ -29,6 +29,18 @@ dotnet test Modules/Modul06-IyiUnitTestOzellikleri/M06.BestPractices.Tests
 | Bakım kolaylığı | Okuma ve değiştirme maliyeti |
 
 Hiçbir test dördünü birden maksimize edemez. **Portföy** dengelenir, tek test değil.
+
+Her niteliğin kendi klasörü var; **test edilecek kod (01) ve testi (02) aynı klasörde** durur.
+Hepsi `M06.BestPractices.Tests/DortNitelik/` altında:
+
+| Nitelik | Klasör | Test edilecek kod | Test kodu | Kanıt |
+|---|---|---|---|---|
+| Regresyon koruması | `01-RegresyonKorumasi/` | `01-PointsCalculator.cs`<br>`03-OrderSummaryCalculator.cs` | `02-RegressionProtectionTests.cs`<br>`04-WeakAssertionTests.cs` | Zayıf GİRDİ: sınır örneklenmezse hatalı sürüm (`BuggyPointsCalculator`) yakalanmaz<br>Zayıf DOĞRULAMA: toplam doğrulanmazsa adet çarpımını unutan sürüm yakalanmaz |
+| Refactoring dayanıklılığı | `02-RefactoringDayanikliligi/` | `01-Baskets.cs` | `02-RefactoringResistanceTests.cs` | `ListBasket` → `DictionaryBasket`: private alana bağlı test yanlış alarm verir, davranış testi geçer |
+| Hızlı geri bildirim | `03-HizliGeriBildirim/` | `01-DiscountCode.cs`<br>`03-PriceConverter.cs` | `02-FastFeedbackTests.cs`<br>`04-SlowDependencyTests.cs` | Yavaş SAAT: gerçek saati bekleyen test vs. `FakeTimeProvider` ile 30 gün ilerleten test<br>Yavaş BAĞIMLILIK: gerçek kur servisini bekleyen test vs. sabit kur veren stub |
+| Bakım kolaylığı | `04-BakimKolayligi/` | `01-ShippingFeeCalculator.cs` | `02-MaintainabilityTests.cs` | Dört kuralı tek testte deneyen `BAD_Test1` vs. tek kurallı, adı kuralı söyleyen testler |
+
+> Ders kolaylığı için bu klasörde üretim kodu test projesinin içinde durur; gerçek projede ayrı projede olur.
 
 ## Kararsız (flaky) testler
 

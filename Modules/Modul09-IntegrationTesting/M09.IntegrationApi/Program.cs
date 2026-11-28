@@ -2,6 +2,8 @@ using M09.IntegrationApi.Background;
 using M09.IntegrationApi.Data;
 using M09.IntegrationApi.Endpoints;
 using M09.IntegrationApi.External;
+using M09.IntegrationApi.Repositories;
+using M09.IntegrationApi.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,6 +13,13 @@ var builder = WebApplication.CreateBuilder(args);
 // (ConfigureTestServices), üretim kodunu hiç değiştirmeden.
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Default") ?? "Data Source=books.db"));
+
+// --- Katmanlar: Endpoint → Service → Repository → DbContext -----------------
+// Endpoint'lerde iş mantığı YOK; kurallar BookService'te, sorgular BookRepository'de.
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<IBookRepository, BookRepository>();
+builder.Services.AddScoped<IBookService, BookService>();
+builder.Services.AddScoped<IBookPriceService, BookPriceService>();
 
 // --- Dış servis -------------------------------------------------------------
 builder.Services.AddHttpClient<ICurrencyClient, HttpCurrencyClient>(client =>

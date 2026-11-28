@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -117,6 +118,10 @@ public sealed class BooksApiFactory : WebApplicationFactory<Program>, IAsyncLife
         await using var db = CreateDbContext();
         await db.Reservations.ExecuteDeleteAsync();
         await db.Books.ExecuteDeleteAsync();
+
+        // BookService tek kitap okumalarını önbelleğe alır ve önbellek host boyunca yaşar.
+        // Temizlemezsek önceki testin kitabı (aynı Id ile) bu teste SIZAR.
+        ((MemoryCache)Services.GetRequiredService<IMemoryCache>()).Clear();
     }
 
     /// <summary>Senaryo verisini ekler (yalnızca gerekeni!).</summary>

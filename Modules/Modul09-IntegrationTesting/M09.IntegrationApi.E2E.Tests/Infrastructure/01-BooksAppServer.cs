@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -78,6 +79,9 @@ public sealed class BooksAppServer : WebApplicationFactory<Program>, IAsyncLifet
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         await db.Reservations.ExecuteDeleteAsync();
         await db.Books.ExecuteDeleteAsync();
+
+        // BookService'in önbelleği host boyunca yaşar; önceki testin kitabı sızmasın.
+        ((MemoryCache)Services.GetRequiredService<IMemoryCache>()).Clear();
     }
 
     /// <summary>Senaryo verisini doğrudan veritabanına ekler (UI'dan değil: hızlı ve kararlı).</summary>
