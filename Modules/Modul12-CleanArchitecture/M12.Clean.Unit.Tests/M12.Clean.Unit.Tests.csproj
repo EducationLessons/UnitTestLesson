@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Domain unit testleri: SADECE Domain'e referans verir, mock kütüphanesi YOK. -->
+  <ItemGroup>
+    <ProjectReference Include="..\M12.Clean.Domain\M12.Clean.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FluentAssertions" />
+  </ItemGroup>
+</Project>

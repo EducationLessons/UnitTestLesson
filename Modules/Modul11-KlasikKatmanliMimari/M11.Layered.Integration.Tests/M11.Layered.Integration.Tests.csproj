@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- API'yi bellekte ayağa kaldırıp GERÇEK katmanlar + SQLite in-memory ile test eder. -->
+  <ItemGroup>
+    <ProjectReference Include="..\M11.Layered.API\M11.Layered.API.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="FluentAssertions" />
+  </ItemGroup>
+</Project>

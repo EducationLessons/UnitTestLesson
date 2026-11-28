@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- API'yi bellekte ayağa kaldırır; SQLite in-memory + FakeTimeProvider. -->
+  <ItemGroup>
+    <ProjectReference Include="..\M12.Clean.Api\M12.Clean.Api.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="FluentAssertions" />
+  </ItemGroup>
+</Project>

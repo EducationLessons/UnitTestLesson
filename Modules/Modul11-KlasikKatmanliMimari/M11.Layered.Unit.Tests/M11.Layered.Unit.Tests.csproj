@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Service katmanının unit testleri: her bağımlılık Moq ile taklit edilir. -->
+  <ItemGroup>
+    <ProjectReference Include="..\M11.Layered.Service\M11.Layered.Service.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Moq" />
+    <PackageReference Include="FluentAssertions" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Clean Architecture — API (composition root): Minimal API uç noktaları ve DI kurulumu. -->
+  <ItemGroup>
+    <ProjectReference Include="..\M12.Clean.Application\M12.Clean.Application.csproj" />
+    <ProjectReference Include="..\M12.Clean.Infrastructure\M12.Clean.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

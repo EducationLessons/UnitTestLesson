@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Klasik katmanlı mimari — CORE: varlıklar, DTO'lar ve arayüzler. Davranış YOK. -->
+</Project>

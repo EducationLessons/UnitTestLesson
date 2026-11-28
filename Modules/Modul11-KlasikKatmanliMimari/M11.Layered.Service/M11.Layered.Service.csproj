@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Klasik katmanlı mimari — SERVICE: TÜM iş mantığı burada. -->
+  <ItemGroup>
+    <ProjectReference Include="..\M11.Layered.Core\M11.Layered.Core.csproj" />
+  </ItemGroup>
+</Project>

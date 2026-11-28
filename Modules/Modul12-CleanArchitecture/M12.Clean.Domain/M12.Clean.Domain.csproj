@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Clean Architecture — DOMAIN: zengin model. Hiçbir projeye ve pakete bağımlı DEĞİL. -->
+</Project>

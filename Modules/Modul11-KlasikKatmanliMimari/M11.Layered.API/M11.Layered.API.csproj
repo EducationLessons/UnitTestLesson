@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Klasik katmanlı mimari — API: controller'lar ve DI kurulumu. -->
+  <ItemGroup>
+    <ProjectReference Include="..\M11.Layered.Service\M11.Layered.Service.csproj" />
+    <ProjectReference Include="..\M11.Layered.Repository\M11.Layered.Repository.csproj" />
+  </ItemGroup>
+</Project>

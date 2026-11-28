@@ -3,20 +3,12 @@ namespace M05.TestableDesign;
 /// <summary>
 /// KONU 02 — "Soyutlama ve DI dikiş yeri yaratır" (İYİ ÖRNEK)
 ///
-/// <see cref="Legacy.HardToTestPriceService"/> ile aynı işi yapar; ama:
-///   ✅ zaman TimeProvider ile enjekte edilir,
-///   ✅ rastgelelik dışarıdan verilen bir tohum/fonksiyondur,
-///   ✅ hiçbir çıktı sınıfın içinde "kaybolmaz".
-///
-/// Sonuç: sınıfı test etmek için MOCK'a bile gerek yok — sadece
-/// FakeTimeProvider ve sabit bir jitter fonksiyonu yeterli.
-/// EN İYİ TASARIM, EN AZ TAKLİT GEREKTİRENDİR.
+/// <see cref="Legacy.HardToTestPriceService"/> ile aynı işi yapar; ama zaman
+/// TimeProvider ile DIŞARIDAN verilir. Testte FakeTimeProvider yeterlidir,
+/// MOCK'a bile gerek yoktur.
 /// </summary>
-public sealed class TestablePriceService(TimeProvider timeProvider, Func<int> jitterFactory)
+public sealed class TestablePriceService(TimeProvider timeProvider)
 {
-    /// <summary>Jitter olmadan kullanmak isteyenler için pratik kurucu.</summary>
-    public TestablePriceService(TimeProvider timeProvider) : this(timeProvider, () => 0) { }
-
     /// <summary>Gece tarifesinin başladığı saat (dahil).</summary>
     public const int NightStartHour = 22;
 
@@ -28,8 +20,6 @@ public sealed class TestablePriceService(TimeProvider timeProvider, Func<int> ji
         var hour = timeProvider.GetUtcNow().Hour;
         var isNight = hour >= NightStartHour || hour < NightEndHour;
 
-        return isNight
-            ? decimal.Round(basePrice * 0.8m - jitterFactory(), 2, MidpointRounding.AwayFromZero)
-            : basePrice;
+        return isNight ? basePrice * 0.8m : basePrice;
     }
 }

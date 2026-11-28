@@ -6,8 +6,6 @@
 
   <ItemGroup>
     <PackageReference Include="Moq" />
-    <!-- Moq'a alternatif: aynı senaryoyu daha kısa sözdizimiyle yazmak için (Konu 12). -->
-    <PackageReference Include="NSubstitute" />
     <PackageReference Include="FluentAssertions" />
     <!-- FakeTimeProvider: zamanı testte elle ileri sarmak için. -->
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />

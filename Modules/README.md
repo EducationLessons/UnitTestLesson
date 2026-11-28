@@ -46,7 +46,7 @@ dotnet test Modules/Modul05-TestEdilebilirTasarimVeMoq/M05.TestableDesign.Tests
 | 02 | `Modul02-xUnitVeAssert` | `M02.XUnitBasics` | 34 | AAA, xUnit yaşam döngüsü, tüm Assert aileleri, FluentAssertions, snapshot (elle + Verify) |
 | 03 | `Modul03-TheoryVeVeriOdakliTestler` | `M03.DataDriven` | 62 | Fact/Theory, InlineData/MemberData/ClassData/TheoryData, Trait, Skip, fixture'lar, paralellik, property-based (elle + FsCheck + CsCheck) |
 | 04 | `Modul04-TestDoubleTurleri` | `M04.TestDoubles` | 10 | Dummy, Stub, Fake, Spy, Mock — **elle yazılmış** |
-| 05 | `Modul05-TestEdilebilirTasarimVeMoq` | `M05.TestableDesign` | 45 | Test edilebilir tasarım, Moq'un tamamı, NSubstitute karşılaştırması, TimeProvider, builder/AutoFixture/Bogus, ILogger, HttpClient, aşırı mock'lama |
+| 05 | `Modul05-TestEdilebilirTasarimVeMoq` | `M05.TestableDesign` | — | Test edilebilir tasarım, Moq temelleri, TimeProvider, builder/AutoFixture/Bogus |
 | 06 | `Modul06-IyiUnitTestOzellikleri` | `M06.BestPractices` | 43 | Dört nitelik, kırılgan/mantık yüklü test, sıra bağımsızlığı, flaky test teşhisi ve karantina, kapsam, mutasyon testi, legacy |
 | 07 | `Modul07-AspNetCoreMvcVeApi` | `M07.WebApp` | 53 | MVC controller (Index/Details/Create/Edit/Delete), ActionResult, ModelState, FluentValidation, API CRUD, Minimal API, TempData/Claims, TDD |
 | 08 | `Modul08-KatmanliMimariVeDDD` | `M08.LayeredDdd` | 61 | Value object/Entity/Aggregate, değişmezler, alan olayları, CQRS handler + pipeline (MediatR'sız), subcutaneous, mimari testler |
