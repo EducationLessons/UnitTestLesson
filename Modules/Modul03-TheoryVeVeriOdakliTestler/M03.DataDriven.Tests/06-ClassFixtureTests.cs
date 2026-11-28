@@ -2,21 +2,19 @@ using M03.DataDriven;
 
 namespace M03.DataDriven.Tests;
 
-/// <summary>
-/// KONU 06 — "IClassFixture pahalı sınıf bağlamını paylaşır"
-///
-/// Normalde xUnit HER TEST için sınıfın yeni bir örneğini yaratır.
-/// Ama kurulum pahalıysa (50 ms bile olsa 100 testte 5 saniye eder),
-/// IClassFixture&lt;T&gt; ile SINIF BAŞINA TEK BİR bağlam oluşturursunuz.
-///
-/// Fixture:
-///   • sınıftaki ilk testten önce bir kez oluşturulur,
-///   • son testten sonra Dispose edilir,
-///   • constructor üzerinden enjekte edilir.
-///
-/// ALTIN KURAL: paylaşılan bağlam DEĞİŞTİRİLEBİLİR (mutable) durum içeriyorsa
-/// testler birbirini etkiler. Ya salt-okunur tutun ya da her testte sıfırlayın.
-/// </summary>
+// KONU 06 — "IClassFixture pahalı sınıf bağlamını paylaşır"
+//
+// Normalde xUnit HER TEST için sınıfın yeni bir örneğini yaratır.
+// Ama kurulum pahalıysa (50 ms bile olsa 100 testte 5 saniye eder),
+// IClassFixture<T> ile SINIF BAŞINA TEK BİR bağlam oluşturursunuz.
+//
+// Fixture:
+//   • sınıftaki ilk testten önce bir kez oluşturulur,
+//   • son testten sonra Dispose edilir,
+//   • constructor üzerinden enjekte edilir.
+//
+// ALTIN KURAL: paylaşılan bağlam DEĞİŞTİRİLEBİLİR (mutable) durum içeriyorsa
+// testler birbirini etkiler. Ya salt-okunur tutun ya da her testte sıfırlayın.
 public class ClassFixtureTests : IClassFixture<ReferenceDataStore>
 {
     private readonly ReferenceDataStore _referenceData;

@@ -12,9 +12,11 @@ namespace M04.TestDoubles.Tests.Doubles;
 /// KURAL: bir stub üzerinde çağrı doğrulaması YAPMAYIN.
 /// "AvailableQuantity 3 kez çağrıldı mı?" sorusu, uygulama detayına bağlanmaktır.
 /// </summary>
-public sealed class StubInventory(IReadOnlyDictionary<string, int> stockLevels) : IInventory
+public sealed class StubInventory(IReadOnlyDictionary<string, int>? stockLevels = null) : IInventory
 {
-    public int AvailableQuantity(string productCode) => stockLevels.GetValueOrDefault(productCode, 0);
+    // Sözlük verilmediyse (null) her ürün için sınırsız stok var demektir.
+    public int AvailableQuantity(string productCode) =>
+        stockLevels is null ? int.MaxValue : stockLevels.GetValueOrDefault(productCode, 0);
 
     public void Reserve(string productCode, int quantity)
     {
@@ -22,21 +24,7 @@ public sealed class StubInventory(IReadOnlyDictionary<string, int> stockLevels) 
     }
 
     /// <summary>Her ürün için bol stok üreten kısayol.</summary>
-    public static StubInventory Unlimited() =>
-        new(new UnlimitedStock());
-
-    private sealed class UnlimitedStock : IReadOnlyDictionary<string, int>
-    {
-        public int this[string key] => int.MaxValue;
-        public IEnumerable<string> Keys => [];
-        public IEnumerable<int> Values => [];
-        public int Count => 0;
-        public bool ContainsKey(string key) => true;
-        public bool TryGetValue(string key, out int value) { value = int.MaxValue; return true; }
-        public IEnumerator<KeyValuePair<string, int>> GetEnumerator() =>
-            Enumerable.Empty<KeyValuePair<string, int>>().GetEnumerator();
-        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
-    }
+    public static StubInventory Unlimited() => new();
 }
 
 /// <summary>Deterministik sipariş numarası üreten stub.</summary>

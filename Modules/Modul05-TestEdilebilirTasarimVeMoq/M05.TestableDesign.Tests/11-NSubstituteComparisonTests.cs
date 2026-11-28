@@ -11,34 +11,32 @@ using NSubstitute.ExceptionExtensions;
 
 namespace M05.TestableDesign.Tests;
 
-/// <summary>
-/// KONU 12 — "NSubstitute daha kısa bir alternatif sunar"
-///
-/// Aynı senaryoyu önce Moq, sonra NSubstitute ile yazıyoruz; böylece
-/// sözdizimi farkı yan yana görülür:
-///
-///   İş               | Moq                                         | NSubstitute
-///   -----------------|---------------------------------------------|--------------------------------------
-///   Oluştur          | new Mock&lt;T&gt;()  →  mock.Object              | Substitute.For&lt;T&gt;()  (nesnenin kendisi)
-///   Yanıt ver        | Setup(x =&gt; x.M(...)).ReturnsAsync(v)      | sub.M(...).Returns(v)
-///   Herhangi argüman | It.IsAny&lt;T&gt;()                           | Arg.Any&lt;T&gt;()
-///   Koşullu argüman  | It.Is&lt;T&gt;(x =&gt; ...)                     | Arg.Is&lt;T&gt;(x =&gt; ...)
-///   Hata fırlat      | ThrowsAsync(ex)                             | ThrowsAsync(ex)  (ExceptionExtensions)
-///   Doğrula          | Verify(x =&gt; x.M(...), Times.Once)          | await sub.Received(1).M(...)
-///   Çağrılmadı       | Verify(..., Times.Never)                    | await sub.DidNotReceive().M(...)
-///
-///   (FakeItEasy: A.Fake&lt;T&gt;(), A.CallTo(() =&gt; ...).Returns(...), MustHaveHappenedOnceExactly())
-///
-/// Fark KOZMETİKTİR. Asıl beceri, NEYİ taklit edeceğinizi ve NEYİ
-/// doğrulayacağınızı bilmektir — bunu hangi kütüphaneyle yaptığınız değil.
-///
-/// NSubstitute TUZAĞI: argüman eşleştirici (Arg.Any) ile düz değeri karıştırmayın.
-/// Opsiyonel CancellationToken'a da Arg.Any verin; aksi halde
-/// AmbiguousArgumentsException alabilirsiniz.
-///
-/// En alttaki test ise hiçbir kütüphane olmadan EL YAPIMI bir stub'ın da
-/// pekâlâ yeterli olduğunu hatırlatır (bkz. Modül 04).
-/// </summary>
+// KONU 12 — "NSubstitute daha kısa bir alternatif sunar"
+//
+// Aynı senaryoyu önce Moq, sonra NSubstitute ile yazıyoruz; böylece
+// sözdizimi farkı yan yana görülür:
+//
+//   İş               | Moq                                         | NSubstitute
+//   -----------------|---------------------------------------------|--------------------------------------
+//   Oluştur          | new Mock<T>()  →  mock.Object              | Substitute.For<T>()  (nesnenin kendisi)
+//   Yanıt ver        | Setup(x => x.M(...)).ReturnsAsync(v)      | sub.M(...).Returns(v)
+//   Herhangi argüman | It.IsAny<T>()                           | Arg.Any<T>()
+//   Koşullu argüman  | It.Is<T>(x => ...)                     | Arg.Is<T>(x => ...)
+//   Hata fırlat      | ThrowsAsync(ex)                             | ThrowsAsync(ex)  (ExceptionExtensions)
+//   Doğrula          | Verify(x => x.M(...), Times.Once)          | await sub.Received(1).M(...)
+//   Çağrılmadı       | Verify(..., Times.Never)                    | await sub.DidNotReceive().M(...)
+//
+//   (FakeItEasy: A.Fake<T>(), A.CallTo(() => ...).Returns(...), MustHaveHappenedOnceExactly())
+//
+// Fark KOZMETİKTİR. Asıl beceri, NEYİ taklit edeceğinizi ve NEYİ
+// doğrulayacağınızı bilmektir — bunu hangi kütüphaneyle yaptığınız değil.
+//
+// NSubstitute TUZAĞI: argüman eşleştirici (Arg.Any) ile düz değeri karıştırmayın.
+// Opsiyonel CancellationToken'a da Arg.Any verin; aksi halde
+// AmbiguousArgumentsException alabilirsiniz.
+//
+// En alttaki test ise hiçbir kütüphane olmadan EL YAPIMI bir stub'ın da
+// pekâlâ yeterli olduğunu hatırlatır (bkz. Modül 04).
 public class NSubstituteComparisonTests
 {
     private static readonly DateTimeOffset Now = new(2026, 3, 14, 10, 0, 0, TimeSpan.Zero);

@@ -3,15 +3,13 @@ using M03.DataDriven;
 
 namespace M03.DataDriven.Tests;
 
-/// <summary>
-/// KONU 04 — "ClassData ve TheoryData veri kümelerini ölçeklendirir"
-///
-///   ClassData   : IEnumerable&lt;object[]&gt; uygulayan ayrı bir sınıf. Tip güvenliği YOK.
-///   TheoryData&lt;T…&gt; : güçlü tipli satırlar. Derleyici yanlış tipi anında yakalar.
-///
-/// Tercih: mümkün olduğunca TheoryData. ClassData'yı ise veri kümesi
-/// gerçekten ayrı bir sınıf olmayı hak edecek kadar büyük/karmaşık olduğunda kullanın.
-/// </summary>
+// KONU 04 — "ClassData ve TheoryData veri kümelerini ölçeklendirir"
+//
+//   ClassData   : IEnumerable<object[]> uygulayan ayrı bir sınıf. Tip güvenliği YOK.
+//   TheoryData<T…> : güçlü tipli satırlar. Derleyici yanlış tipi anında yakalar.
+//
+// Tercih: mümkün olduğunca TheoryData. ClassData'yı ise veri kümesi
+// gerçekten ayrı bir sınıf olmayı hak edecek kadar büyük/karmaşık olduğunda kullanın.
 public class ClassDataAndTheoryDataTests
 {
     [Theory]

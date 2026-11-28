@@ -10,6 +10,33 @@ namespace M04.TestDoubles.Tests;
 /// </summary>
 public class FakeAndSpyTests
 {
+    // ---- STUB ile FAKE arasındaki fark ----
+    //
+    // Temel fark DURUMDUR:
+    //   • STUB sabit cevap verir, hiçbir şeyi hatırlamaz.
+    //     StubInventory.Reserve(...) çağrıyı sessizce yutar; AvailableQuantity hep aynı sayıyı döner.
+    //   • FAKE basitleştirilmiş ama GERÇEKTEN çalışan bir uygulamadır; durum tutar, iş kuralı işletir.
+    //     FakeInventory.Reserve(...) stoğu gerçekten azaltır, yetersiz stokta hata fırlatır.
+    //
+    //                 STUB                              FAKE
+    //   Amaç        : teste girdi sağlamak              gerçek bağımlılığın hafif kopyası olmak
+    //   Durum       : yok, cevaplar sabit               var, çağrılar birbirini etkiler
+    //   Mantık      : yok / önemsiz                     gerçek kuralın basit hali
+    //   Kurulum     : tek satır                         kendi sınıfı gerekir
+    //   Örnek       : "stok 0 dön"                      bellek içi repository, EF Core InMemory, FakeTimeProvider
+    //   Ne zaman    : tek çağrılık senaryo              çok adımlı senaryo
+    //                 ("stok yoksa sipariş reddedilir")  ("ilk sipariş stoğu tüketir, ikincisi reddedilir")
+    //
+    // Ortak nokta: ikisi de DURUM doğrulamasıyla kullanılır.
+    // "Reserve kaç kez çağrıldı?" diye sorulmaz; çağrı doğrulaması spy/mock'un işidir.
+    //
+    // Pratik kural: senaryo tek bir cevap istiyorsa STUB yeterlidir.
+    // "Önce X olur, sonra Y değişir" diye ilerliyorsa FAKE gerekir.
+    // Bedeli: fake'in içinde mantık vardır; yanlış yazılırsa testi yanıltabilir.
+    //
+    // Aşağıdaki testte StubInventory kullansaydık: ilk Reserve yutulur, stok 1'de kalır,
+    // ikinci sipariş de başarılı olur ve Assert.False(second.IsSuccessful) kırılırdı.
+
     [Fact]
     public void Place_Twice_SecondOrderFails_BecauseFakeActuallyDecrementsStock()
     {

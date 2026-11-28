@@ -24,7 +24,7 @@ public class MemberDataTests
         { 3_000m, 3.0, ShippingZone.Domestic, 0m },     // bedava kargo
         { 3_000m, 3.0, ShippingZone.International, 290m }, // yurt dışında bedava yok
     };
-
+ 
     [Theory]
     [MemberData(nameof(ShippingCases))]
     public void Calculate_MatchesTariffTable(

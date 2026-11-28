@@ -2,19 +2,17 @@ using M03.DataDriven;
 
 namespace M03.DataDriven.Tests;
 
-/// <summary>
-/// KONU 07 — "Collection fixture sınıflar arasında paylaşır"
-///
-/// IClassFixture tek bir test SINIFI içindir. Aynı pahalı kaynağı BİRDEN FAZLA
-/// test sınıfı kullanacaksa "collection fixture" gerekir:
-///
-///   1) [CollectionDefinition("Ad")] ile bir koleksiyon tanımla,
-///   2) ICollectionFixture&lt;T&gt; ile paylaşılacak tipi bildir,
-///   3) katılan sınıflara [Collection("Ad")] koy.
-///
-/// ÖNEMLİ YAN ETKİ: aynı koleksiyondaki sınıflar BİRBİRİNE PARALEL ÇALIŞMAZ.
-/// Bu hem bir güvenlik önlemi (paylaşılan kaynak) hem de bir hız maliyetidir.
-/// </summary>
+// KONU 07 — "Collection fixture sınıflar arasında paylaşır"
+//
+// IClassFixture tek bir test SINIFI içindir. Aynı pahalı kaynağı BİRDEN FAZLA
+// test sınıfı kullanacaksa "collection fixture" gerekir:
+//
+//   1) [CollectionDefinition("Ad")] ile bir koleksiyon tanımla,
+//   2) ICollectionFixture<T> ile paylaşılacak tipi bildir,
+//   3) katılan sınıflara [Collection("Ad")] koy.
+//
+// ÖNEMLİ YAN ETKİ: aynı koleksiyondaki sınıflar BİRBİRİNE PARALEL ÇALIŞMAZ.
+// Bu hem bir güvenlik önlemi (paylaşılan kaynak) hem de bir hız maliyetidir.
 [CollectionDefinition(ReferenceDataCollection.Name)]
 public sealed class ReferenceDataCollection : ICollectionFixture<ReferenceDataStore>
 {

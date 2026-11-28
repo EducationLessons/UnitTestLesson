@@ -16,8 +16,6 @@ app.MapStockEndpoints();
 
 app.Run();
 
-/// <summary>
-/// WebApplicationFactory&lt;Program&gt; kullanabilmek için Program sınıfını
-/// test projesine görünür kılıyoruz (bkz. Modül 09).
-/// </summary>
+// WebApplicationFactory<Program> kullanabilmek için Program sınıfını
+// test projesine görünür kılıyoruz (bkz. Modül 09).
 public partial class Program;

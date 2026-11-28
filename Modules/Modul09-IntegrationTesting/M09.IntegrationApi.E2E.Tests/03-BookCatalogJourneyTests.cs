@@ -5,20 +5,18 @@ using Microsoft.Playwright.Xunit;
 
 namespace M09.IntegrationApi.E2E.Tests;
 
-/// <summary>
-/// KONU 10 — "Playwright ile uçtan uca testler"
-///
-/// Piramidin TEPESİ: az sayıda, sadece kritik kullanıcı yolculukları.
-/// Kanıtlanan zincir: tarayıcı → HTML/JS → HTTP → routing → EF Core → SQL → geri.
-///
-/// Kurallar:
-///   • Locator'lar kullanıcının gördüğüne bağlı: rol + erişilebilir ad, etiket, data-testid.
-///     CSS seçicisi yok → tasarım değişince test kırılmaz.
-///   • Expect(...) otomatik bekler (varsayılan 5 sn). Thread.Sleep / Task.Delay YOK.
-///   • Başarısız testin izi (trace) bin/.../playwright-traces altına yazılır:
-///     <c>pwsh bin/Debug/net10.0/playwright.ps1 show-trace &lt;dosya.zip&gt;</c>
-///     veya https://trace.playwright.dev üzerinden açılır.
-/// </summary>
+// KONU 10 — "Playwright ile uçtan uca testler"
+//
+// Piramidin TEPESİ: az sayıda, sadece kritik kullanıcı yolculukları.
+// Kanıtlanan zincir: tarayıcı → HTML/JS → HTTP → routing → EF Core → SQL → geri.
+//
+// Kurallar:
+//   • Locator'lar kullanıcının gördüğüne bağlı: rol + erişilebilir ad, etiket, data-testid.
+//     CSS seçicisi yok → tasarım değişince test kırılmaz.
+//   • Expect(...) otomatik bekler (varsayılan 5 sn). Thread.Sleep / Task.Delay YOK.
+//   • Başarısız testin izi (trace) bin/.../playwright-traces altına yazılır:
+//     pwsh bin/Debug/net10.0/playwright.ps1 show-trace <dosya.zip>
+//     veya https://trace.playwright.dev üzerinden açılır.
 [Collection(E2ECollection.Name)]
 [Trait("Kapsam", "E2E")]
 public class BookCatalogJourneyTests(BooksAppServer app) : PageTest

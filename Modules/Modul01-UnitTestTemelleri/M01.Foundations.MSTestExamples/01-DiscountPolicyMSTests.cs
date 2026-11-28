@@ -2,31 +2,29 @@ using M01.Foundations.Domain;
 
 namespace M01.Foundations.MSTestExamples;
 
-/// <summary>
-/// KONU 04 — "MSTest, NUnit ve xUnit" (MSTest tarafı)
-///
-/// AYNI davranış, `M01.Foundations.Tests/Unit/01-DiscountPolicyTests.cs` (xUnit) ve
-/// `M01.Foundations.NUnitExamples/01-DiscountPolicyNUnitTests.cs` (NUnit) ile yan yana:
-///
-///   Kavram              xUnit                     MSTest                         NUnit
-///   ------------------  ------------------------  -----------------------------  -----------------------
-///   Test sınıfı         (işaret yok)              [TestClass]                    [TestFixture] (opsiyonel)
-///   Tek örnek           [Fact]                    [TestMethod]                   [Test]
-///   Parametreli         [Theory] + [InlineData]   [TestMethod] + [DataRow]       [TestCase]
-///   Her test öncesi     constructor               [TestInitialize]               [SetUp]
-///   Her test sonrası    IDisposable.Dispose       [TestCleanup]                  [TearDown]
-///   Sınıf başına bir    IClassFixture&lt;T&gt;         [ClassInitialize] (static)     [OneTimeSetUp]
-///   Kategori            [Trait("k","v")]          [TestCategory("v")]            [Category("v")]
-///   Eşitlik             Assert.Equal(bek, ger)    Assert.AreEqual(bek, ger)      Assert.That(ger, Is.EqualTo(bek))
-///   İstisna             Assert.Throws&lt;T&gt;          Assert.ThrowsExactly&lt;T&gt;       Assert.Throws&lt;T&gt;
-///
-/// ÖNEMLİ FARK: xUnit her test için sınıfın YENİ bir örneğini oluşturur.
-/// MSTest de varsayılan olarak her test için yeni örnek oluşturur; NUnit ise
-/// varsayılan olarak TÜM testler için TEK örnek kullanır (alanlarda durum taşımayın!).
-///
-/// Seçim framework'ün "daha iyi" olmasıyla değil; ekosistem, ekip alışkanlığı ve
-/// runner/platform gereksinimleriyle yapılır.
-/// </summary>
+// KONU 04 — "MSTest, NUnit ve xUnit" (MSTest tarafı)
+//
+// AYNI davranış, `M01.Foundations.Tests/Unit/01-DiscountPolicyTests.cs` (xUnit) ve
+// `M01.Foundations.NUnitExamples/01-DiscountPolicyNUnitTests.cs` (NUnit) ile yan yana:
+//
+//   Kavram              xUnit                     MSTest                         NUnit
+//   ------------------  ------------------------  -----------------------------  -----------------------
+//   Test sınıfı         (işaret yok)              [TestClass]                    [TestFixture] (opsiyonel)
+//   Tek örnek           [Fact]                    [TestMethod]                   [Test]
+//   Parametreli         [Theory] + [InlineData]   [TestMethod] + [DataRow]       [TestCase]
+//   Her test öncesi     constructor               [TestInitialize]               [SetUp]
+//   Her test sonrası    IDisposable.Dispose       [TestCleanup]                  [TearDown]
+//   Sınıf başına bir    IClassFixture<T>         [ClassInitialize] (static)     [OneTimeSetUp]
+//   Kategori            [Trait("k","v")]          [TestCategory("v")]            [Category("v")]
+//   Eşitlik             Assert.Equal(bek, ger)    Assert.AreEqual(bek, ger)      Assert.That(ger, Is.EqualTo(bek))
+//   İstisna             Assert.Throws<T>          Assert.ThrowsExactly<T>       Assert.Throws<T>
+//
+// ÖNEMLİ FARK: xUnit her test için sınıfın YENİ bir örneğini oluşturur.
+// MSTest de varsayılan olarak her test için yeni örnek oluşturur; NUnit ise
+// varsayılan olarak TÜM testler için TEK örnek kullanır (alanlarda durum taşımayın!).
+//
+// Seçim framework'ün "daha iyi" olmasıyla değil; ekosistem, ekip alışkanlığı ve
+// runner/platform gereksinimleriyle yapılır.
 [TestClass]
 [TestCategory("Unit")]
 public class DiscountPolicyMSTests

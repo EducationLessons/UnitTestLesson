@@ -2,15 +2,13 @@ using M02.XUnitBasics;
 
 namespace M02.XUnitBasics.Tests;
 
-/// <summary>
-/// KONU 08 — "İstisnaları senkron ve asenkron test etmek"
-///
-///   Assert.Throws&lt;T&gt;        → senkron delegate, TAM tip eşleşmesi
-///   Assert.ThrowsAny&lt;T&gt;     → T veya türevleri
-///   await Assert.ThrowsAsync&lt;T&gt; → asenkron işlemler
-///
-/// UNUTMAYIN: ThrowsAsync'i await ETMEZSENİZ test yanlışlıkla geçer!
-/// </summary>
+// KONU 08 — "İstisnaları senkron ve asenkron test etmek"
+//
+//   Assert.Throws<T>        → senkron delegate, TAM tip eşleşmesi
+//   Assert.ThrowsAny<T>     → T veya türevleri
+//   await Assert.ThrowsAsync<T> → asenkron işlemler
+//
+// UNUTMAYIN: ThrowsAsync'i await ETMEZSENİZ test yanlışlıkla geçer!
 public class ExceptionAssertionTests
 {
     [Fact]

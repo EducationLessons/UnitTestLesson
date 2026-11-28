@@ -50,11 +50,9 @@ app.MapGet("/health/reservation-cleanup", (ReservationCleanupStatus status) =>
 
 app.Run();
 
-/// <summary>
-/// KONU 03 — WebApplicationFactory&lt;TEntryPoint&gt; için giriş noktası.
-///
-/// Top-level statements kullanan projelerde Program sınıfı 'internal' üretilir.
-/// Test projesinden erişebilmek için partial olarak yeniden bildiriyoruz.
-/// (Alternatif: InternalsVisibleTo.)
-/// </summary>
+// KONU 03 — WebApplicationFactory<TEntryPoint> için giriş noktası.
+//
+// Top-level statements kullanan projelerde Program sınıfı 'internal' üretilir.
+// Test projesinden erişebilmek için partial olarak yeniden bildiriyoruz.
+// (Alternatif: InternalsVisibleTo.)
 public partial class Program;

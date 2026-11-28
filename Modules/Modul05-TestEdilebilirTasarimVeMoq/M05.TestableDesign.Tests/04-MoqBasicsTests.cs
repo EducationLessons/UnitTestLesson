@@ -9,21 +9,19 @@ using Moq;
 
 namespace M05.TestableDesign.Tests;
 
-/// <summary>
-/// KONU 06 — "Moq double'ı oluştur ve yapılandır"
-///
-/// Üç adım:
-///   1) var mock = new Mock&lt;IArayuz&gt;();
-///   2) mock.Setup(x =&gt; x.Metot(...)).Returns(...);
-///   3) SUT'a mock.Object'i enjekte et.
-///
-/// Argüman eşleştiriciler:
-///   It.IsAny&lt;T&gt;()        → "hangi değer olursa olsun"
-///   It.Is&lt;T&gt;(predicate)  → "şu koşulu sağlayan değer"
-///
-/// Tercih: eşleştiriciyi ANLAMLI olduğu kadar dar tutun.
-/// Her şeye It.IsAny yazarsanız test, yanlış argümanı fark etmez.
-/// </summary>
+// KONU 06 — "Moq double'ı oluştur ve yapılandır"
+//
+// Üç adım:
+//   1) var mock = new Mock<IArayuz>();
+//   2) mock.Setup(x => x.Metot(...)).Returns(...);
+//   3) SUT'a mock.Object'i enjekte et.
+//
+// Argüman eşleştiriciler:
+//   It.IsAny<T>()        → "hangi değer olursa olsun"
+//   It.Is<T>(predicate)  → "şu koşulu sağlayan değer"
+//
+// Tercih: eşleştiriciyi ANLAMLI olduğu kadar dar tutun.
+// Her şeye It.IsAny yazarsanız test, yanlış argümanı fark etmez.
 public class MoqBasicsTests
 {
     private static readonly DateTimeOffset Now = new(2026, 3, 14, 10, 0, 0, TimeSpan.Zero);

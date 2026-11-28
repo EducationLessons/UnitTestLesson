@@ -1,15 +1,16 @@
 # Modern .NET Testing — Eğitim Modülleri
 
-Bu klasör, **Modern .NET Testing Masterclass** sunumundaki 10 modülün her biri için
+Bu klasör, **Modern .NET Testing Masterclass** sunumundaki 10 modülün (+ mimari karşılaştırması için Modül 11–12) her biri için
 çalışan, derlenen ve testleri geçen örnek kod içerir.
 
 - Her modül **kendi klasöründe**.
 - Her modülde **bir uygulama projesi** + **bir test projesi** var
   (Modül 01'de ayrıca MSTest, NUnit ve xUnit v3 karşılaştırma projeleri; Modül 09'da Playwright
-  E2E projesi; Modül 10'da Aspire AppHost ve sistem testi projesi).
+  E2E projesi; Modül 10'da Aspire AppHost ve sistem testi projesi; Modül 11–12'de
+  katman başına bir proje + ayrı Unit ve Integration test projeleri).
 - Tüm kod yorumları **Türkçe**; kod ve test isimleri sektör standardı İngilizce.
 
-> **Toplam: 392 test** — 391 geçiyor, 1 tanesi `[Fact(Skip = ...)]` dersini göstermek için
+> **Toplam: 435 test** — 434 geçiyor, 1 tanesi `[Fact(Skip = ...)]` dersini göstermek için
 > kasıtlı olarak atlanıyor.
 
 ---
@@ -51,6 +52,8 @@ dotnet test Modules/Modul05-TestEdilebilirTasarimVeMoq/M05.TestableDesign.Tests
 | 08 | `Modul08-KatmanliMimariVeDDD` | `M08.LayeredDdd` | 61 | Value object/Entity/Aggregate, değişmezler, alan olayları, CQRS handler + pipeline (MediatR'sız), subcutaneous, mimari testler |
 | 09 | `Modul09-IntegrationTesting` | `M09.IntegrationApi` | 30 | WebApplicationFactory, servis değiştirme, test auth, EF sağlayıcı seçimi, WireMock.Net, background service, Playwright E2E |
 | 10 | `Modul10-Testcontainers` | `M10.ContainerApi` | 24 | PostgreSQL + Redis + RabbitMQ + Kafka container, async fixture, migration'lar, Respawn, .NET Aspire, CI, kapsama raporu |
+| 11 | `Modul11-KlasikKatmanliMimari` | `M11.Layered.*` | 16 | Anemik model, şişman servis, 6 bağımlılıklı unit testin zorluğu, `DateTime.UtcNow` gizli bağımlılığı, WebApplicationFactory integration testi |
+| 12 | `Modul12-CleanArchitecture` | `M12.Clean.*` | 27 | Aynı iş zengin domain ile: mock'suz domain testleri, saf fiyatlandırma fonksiyonu, `TimeProvider`, zengin modelin EF Core kalıcılık testi |
 
 ---
 
@@ -128,6 +131,7 @@ dotnet stryker
 3. **Modül 06** — durup değerlendirme: iyi test neye benzer?
 4. **Modül 07–08** — gerçek mimarilerde test: web katmanı ve alan katmanı.
 5. **Modül 09–10** — sınırları gerçekten geçmek: in-memory host, sonra gerçek altyapı.
+6. **Modül 11–12** — aynı iş, iki mimari: anemik modelde test neden zor, zengin modelde neden kolay?
 
 ### Modül içi okuma sırası
 
@@ -142,6 +146,8 @@ projesi olan modüller:
 - **Modül 01:** `M01.Foundations` → `.Tests` → `.MSTestExamples` → `.NUnitExamples` → `.XUnitV3Examples`
 - **Modül 09:** `M09.IntegrationApi` → `.Tests` → `.E2E.Tests`
 - **Modül 10:** `M10.ContainerApi` → `M10.ContainerApi.Tests` → `M10.AppHost` → `M10.AppHost.Tests`
+- **Modül 11:** `Core` → `Repository` → `Service` → `API` → `Unit.Tests` → `Integration.Tests`
+- **Modül 12:** `Domain` → `Application` → `Infrastructure` → `Api` → `Unit.Tests` → `Integration.Tests`
 
 Her modül klasöründe, o modülün **kendi README'si** vardır: konu → dosya eşlemesi,
 çalıştırma komutu ve sınıfta sorulacak tartışma soruları.

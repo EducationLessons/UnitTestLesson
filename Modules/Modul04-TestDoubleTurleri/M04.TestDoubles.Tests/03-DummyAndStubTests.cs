@@ -1,5 +1,7 @@
 using M04.TestDoubles.Ports;
 using M04.TestDoubles.Tests.Doubles;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace M04.TestDoubles.Tests;
 
@@ -69,5 +71,28 @@ public class DummyAndStubTests
 
         Assert.False(result.IsSuccessful);
         Assert.Equal("Sipariş en az bir satır içermelidir.", result.FailureReason);
+    }
+
+    // ---- ILogger<T> için hazır DUMMY: NullLogger<T>.Instance ----
+    // Kendi dummy sınıfını yazmana gerek yok; log çağrıları sessizce yutulur.
+
+    private sealed class Greeter(ILogger<Greeter> logger)
+    {
+        public string Greet(string name)
+        {
+            logger.LogInformation("Selamlanıyor: {Name}", name);
+            return $"Merhaba {name}";
+        }
+    }
+
+    [Fact]
+    public void Greet_WithNullLoggerDummy_ReturnsGreeting()
+    {
+        var sut = new Greeter(NullLogger<Greeter>.Instance);
+
+        var result = sut.Greet("Ali");
+
+        // Logger'a hiç bakmıyoruz: testin konusu selamlama, loglama değil.
+        Assert.Equal("Merhaba Ali", result);
     }
 }

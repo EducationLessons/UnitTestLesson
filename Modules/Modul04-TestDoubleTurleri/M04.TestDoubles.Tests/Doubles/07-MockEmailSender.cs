@@ -14,49 +14,31 @@ namespace M04.TestDoubles.Tests.Doubles;
 /// Mock'u yalnızca İŞ SONUCU açısından anlamlı sınırlarda kullanın:
 /// e-posta gönderimi, mesaj yayınlama, ödeme çağrısı gibi.
 /// </summary>
-public sealed class MockEmailSender : IEmailSender
+public sealed class MockEmailSender(string expectedAddress, string expectedOrderNumber) : IEmailSender
 {
-    private readonly string _expectedAddress;
-    private readonly string _expectedOrderNumber;
-    private int _callCount;
-    private (string ToAddress, string OrderNumber)? _actual;
+    private readonly List<(string ToAddress, string OrderNumber)> _calls = [];
 
-    public MockEmailSender(string expectedAddress, string expectedOrderNumber)
-    {
-        _expectedAddress = expectedAddress;
-        _expectedOrderNumber = expectedOrderNumber;
-    }
+    public void SendOrderConfirmation(string toAddress, string orderNumber) =>
+        _calls.Add((toAddress, orderNumber));
 
-    public void SendOrderConfirmation(string toAddress, string orderNumber)
-    {
-        _callCount++;
-        _actual = (toAddress, orderNumber);
-    }
-
-    /// <summary>Beklentiyi doğrular; karşılanmazsa açıklayıcı bir hata fırlatır.</summary>
+    /// <summary>Beklentiyi doğrular: tam 1 çağrı, beklenen argümanlarla. Karşılanmazsa hata fırlatır.</summary>
     public void Verify()
     {
-        if (_callCount != 1)
+        if (_calls.Count != 1 || _calls[0] != (expectedAddress, expectedOrderNumber))
         {
             throw new InvalidOperationException(
-                $"SendOrderConfirmation tam 1 kez beklenirken {_callCount} kez çağrıldı.");
-        }
-
-        if (_actual != (_expectedAddress, _expectedOrderNumber))
-        {
-            throw new InvalidOperationException(
-                $"Beklenen ({_expectedAddress}, {_expectedOrderNumber}), " +
-                $"gerçekleşen ({_actual?.ToAddress}, {_actual?.OrderNumber}).");
+                $"Beklenen: 1 kez ({expectedAddress}, {expectedOrderNumber}). " +
+                $"Gerçekleşen: [{string.Join(", ", _calls)}].");
         }
     }
 
     /// <summary>Hiç çağrılmamış olmasını doğrular.</summary>
     public void VerifyNeverCalled()
     {
-        if (_callCount != 0)
+        if (_calls.Count != 0)
         {
             throw new InvalidOperationException(
-                $"SendOrderConfirmation hiç çağrılmamalıydı ama {_callCount} kez çağrıldı.");
+                $"SendOrderConfirmation hiç çağrılmamalıydı ama {_calls.Count} kez çağrıldı.");
         }
     }
 }
